@@ -4,7 +4,7 @@ Compilación de ejercicios de **diseño conceptual (modelo E/R)** y de **consult
 
 **Fuentes:**
 
-- *Diseño de Bases de Datos: Problemas Resueltos* — De Miguel, Piattini, Marcos (Ed. Ra-Ma, 2000). Capítulo 1: "Diseño Conceptual: Modelo E/R".
+- *Diseño de Bases de Datos: Problemas Resueltos* — De Miguel, Martínez, Castro, Cavero, Cuadra, Iglesias y Nieto (Ed. Ra-Ma, 2001). Capítulo 1: "Diseño Conceptual: Modelo E/R".
 - `Ejercicios_Sakila.html` — 70 ejercicios extraídos de bibliografía clásica de Bases de Datos.
 - `Ejercicios_Consolidados_Sakila.html` — 25 ejercicios provenientes de parciales de la cátedra.
 
@@ -42,7 +42,7 @@ Compilación de ejercicios de **diseño conceptual (modelo E/R)** y de **consult
 
 # Parte I — Diseño conceptual: Modelo E/R
 
-Problemas del Capítulo 1 de *Diseño de Bases de Datos: Problemas Resueltos* (De Miguel, Piattini, Marcos — Ed. Ra-Ma). Se usa el **modelo E/R extendido**: cardinalidades mínimas y máximas, entidades débiles (dependencia en existencia y en identificación), generalizaciones/jerarquías, atributos multivaluados, compuestos, opcionales y derivados.
+Problemas del Capítulo 1 de *Diseño de Bases de Datos: Problemas Resueltos* (De Miguel, Martínez y otros — Ed. Ra-Ma). Se usa el **modelo E/R extendido**: cardinalidades mínimas y máximas, entidades débiles (dependencia en existencia y en identificación), generalizaciones/jerarquías, atributos multivaluados, compuestos, opcionales y derivados.
 
 > **Nota sobre la notación de cardinalidades.** Acá las cardinalidades se escriben **junto a la entidad a la que describen**: `PERSONA (1,1)` en la interrelación *Habita* significa "una persona habita como mínimo en una vivienda y como máximo en una". En las figuras del libro esa misma etiqueta aparece dibujada **del lado opuesto** del rombo (convención "mirar a través"), así que si comparás con el PDF vas a ver los pares cruzados. La prosa del libro usa siempre el sentido que se usa acá.
 >

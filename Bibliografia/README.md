@@ -41,7 +41,7 @@ En orden de lectura sugerido:
 
 ## 04 · Libros 🔒
 
-- De Miguel, Piattini, Marcos: *Diseño de bases de datos: problemas resueltos* (Ra-Ma, 2000). Está en `04 - Libros/`. Es la fuente de la Parte I de la guía de ejercicios.
+- De Miguel, Martínez, Castro, Cavero, Cuadra, Iglesias y Nieto: *Diseño de bases de datos: problemas resueltos* (Ra-Ma, 2001). Está en `04 - Libros/`. Es la fuente de la Parte I de la guía de ejercicios.
 
 ## 05 · Resúmenes y referencia rápida
 
