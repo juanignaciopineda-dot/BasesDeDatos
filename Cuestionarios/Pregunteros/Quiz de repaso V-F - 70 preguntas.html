@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Base de Datos · Parcial</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090e;
+  --bg2:#0f1018;
+  --bg3:#171825;
+  --bg4:#1e2030;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --border3:rgba(255,255,255,0.2);
+  --accent:#5b8def;
+  --accent2:#7ba8ff;
+  --green:#2dd4a0;
+  --green-bg:rgba(45,212,160,0.08);
+  --green-b:rgba(45,212,160,0.3);
+  --red:#f06f6f;
+  --red-bg:rgba(240,111,111,0.08);
+  --red-b:rgba(240,111,111,0.3);
+  --amber:#f5a623;
+  --text:#e8e9f0;
+  --text2:#8b8fa8;
+  --text3:#4a4d62;
+  --mono:'JetBrains Mono',monospace;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* Background */
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+.bg-glow{position:fixed;top:-300px;left:50%;transform:translateX(-50%);width:900px;height:600px;background:radial-gradient(ellipse,rgba(91,141,239,0.12) 0%,transparent 65%);pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:2.5rem 1.25rem 5rem}
+
+/* Header */
+header{text-align:center;margin-bottom:2.5rem;animation:fadeDown .6s ease both}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);background:rgba(91,141,239,0.1);border:1px solid rgba(91,141,239,0.22);padding:5px 14px;border-radius:99px;margin-bottom:1.1rem}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:800;line-height:1.05;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 35%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.6rem}
+.sub{font-size:14px;color:var(--text2);font-weight:300}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem;animation:fadeUp .5s .1s ease both}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center}
+.sv{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--text)}
+.sv.green{color:var(--green)}
+.sv.red{color:var(--red)}
+.sl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+
+/* Progress */
+.prog-wrap{margin-bottom:1.5rem;animation:fadeUp .5s .15s ease both}
+.prog-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px;font-family:var(--mono)}
+.prog-track{height:3px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+
+/* Mode toggle */
+.mode-bar{display:flex;gap:8px;margin-bottom:1.5rem;animation:fadeUp .5s .2s ease both}
+.mode-btn{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.mode-btn.active{background:rgba(91,141,239,0.12);border-color:rgba(91,141,239,0.4);color:var(--accent2)}
+.mode-btn:hover:not(.active){background:var(--bg3);color:var(--text)}
+
+/* Card */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:1.75rem;margin-bottom:1rem;animation:fadeUp .35s ease both}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.cat-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);background:rgba(91,141,239,0.1);border:1px solid rgba(91,141,239,0.2);padding:3px 10px;border-radius:99px}
+.q-num{font-family:var(--mono);font-size:12px;color:var(--text3)}
+.q-text{font-size:16px;font-weight:400;line-height:1.6;color:var(--text);margin-bottom:1.5rem}
+
+/* VF style */
+.vf-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vf-btn{padding:14px;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);font-family:'Outfit',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--text)}
+.vf-btn:hover:not(:disabled){transform:translateY(-2px)}
+.vf-btn.V:hover:not(:disabled){background:var(--green-bg);border-color:var(--green-b);color:var(--green)}
+.vf-btn.F:hover:not(:disabled){background:var(--red-bg);border-color:var(--red-b);color:var(--red)}
+.vf-btn.correct{background:var(--green-bg);border-color:var(--green-b);color:var(--green)}
+.vf-btn.wrong{background:var(--red-bg);border-color:var(--red-b);color:var(--red)}
+.vf-btn.neutral-show{opacity:.35}
+.vf-btn:disabled{cursor:default}
+
+/* MC style */
+.mc-opts{display:flex;flex-direction:column;gap:8px}
+.mc-btn{display:flex;align-items:flex-start;gap:12px;padding:11px 14px;border-radius:11px;border:1px solid var(--border);background:var(--bg3);font-family:'Outfit',sans-serif;font-size:14px;color:var(--text);cursor:pointer;text-align:left;line-height:1.5;transition:all .15s;width:100%}
+.mc-btn:hover:not(:disabled){background:rgba(91,141,239,0.06);border-color:rgba(91,141,239,0.3)}
+.mc-btn:disabled{cursor:default}
+.mc-btn.correct{background:var(--green-bg);border-color:var(--green-b)}
+.mc-btn.wrong{background:var(--red-bg);border-color:var(--red-b)}
+.mc-btn.neutral-show{opacity:.35}
+.mc-letter{min-width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--text2);flex-shrink:0;margin-top:1px;transition:all .15s}
+.mc-btn.correct .mc-letter{background:var(--green);border-color:var(--green);color:#051a12}
+.mc-btn.wrong .mc-letter{background:var(--red);border-color:var(--red);color:#1a0505}
+
+/* Explanation */
+.exp{margin-top:1.2rem;padding:12px 16px;border-radius:11px;border-left:3px solid var(--green);background:var(--green-bg);font-size:13px;color:rgba(45,212,160,.85);line-height:1.65;display:none}
+.exp.wrong-exp{border-left-color:var(--accent);background:rgba(91,141,239,0.07);color:rgba(123,168,255,.85)}
+.exp.show{display:block;animation:fadeUp .25s ease}
+.exp-label{font-family:var(--mono);font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:5px;opacity:.7}
+
+/* Nav */
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;animation:fadeUp .4s .2s ease both}
+.nav-btn{padding:10px 22px;border-radius:11px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s}
+.nav-btn:hover:not(:disabled){background:var(--bg3);color:var(--text)}
+.nav-btn:disabled{opacity:.25;cursor:default}
+.next-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;font-weight:600}
+.next-btn:hover:not(:disabled){opacity:.88;transform:translateY(-1px);background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.q-ctr{font-family:var(--mono);font-size:12px;color:var(--text3)}
+
+/* Result */
+.result{text-align:center;padding:2.5rem 1rem;animation:fadeUp .5s ease}
+.ring-wrap{width:150px;height:150px;margin:0 auto 1.75rem;position:relative}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg4);stroke-width:10}
+.ring-fg{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-pct{font-family:var(--mono);font-size:30px;font-weight:500;color:var(--text)}
+.ring-lbl{font-size:12px;color:var(--text3);margin-top:2px}
+.result-title{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:.5rem}
+.result-msg{font-size:15px;color:var(--text2);font-weight:300;line-height:1.6;max-width:420px;margin:0 auto 2rem}
+.rs-grid{display:flex;justify-content:center;gap:10px;margin-bottom:2rem;flex-wrap:wrap}
+.rs{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 22px;min-width:110px;text-align:center}
+.rsv{font-family:var(--mono);font-size:24px;font-weight:500}
+.rsv.green{color:var(--green)}.rsv.red{color:var(--red)}.rsv.blue{color:var(--accent2)}
+.rsl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:3px}
+.restart-btn{padding:13px 36px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.01em;transition:all .2s}
+.restart-btn:hover{transform:translateY(-2px);opacity:.9}
+
+/* Missed section */
+.missed-section{margin-top:2rem;text-align:left}
+.missed-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;text-align:center}
+.missed-item{background:var(--bg2);border:1px solid var(--red-b);border-radius:12px;padding:14px 16px;margin-bottom:8px;font-size:13px;color:var(--text2);line-height:1.5}
+.missed-item strong{color:var(--red);font-family:var(--mono);font-size:11px;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
+.missed-ans{color:var(--green);font-size:12px;margin-top:6px}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+@media(max-width:500px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .vf-opts{grid-template-columns:1fr 1fr}
+  .wrap{padding:1.5rem 1rem 4rem}
+  .card{padding:1.25rem}
+  h1{font-size:2rem}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="wrap">
+
+<header>
+  <div class="badge"><span class="dot"></span> Parcial · Base de Datos</div>
+  <h1>Quiz de Repaso</h1>
+  <p class="sub">Todas las preguntas reales del teórico · Verdadero/Falso y opción múltiple</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="sv" id="s-q">1</div><div class="sl">Pregunta</div></div>
+  <div class="stat"><div class="sv green" id="s-ok">0</div><div class="sl">Correctas</div></div>
+  <div class="stat"><div class="sv red" id="s-err">0</div><div class="sl">Incorrectas</div></div>
+  <div class="stat"><div class="sv" id="s-rem">—</div><div class="sl">Restantes</div></div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-meta"><span id="p-label">Progreso</span><span id="p-pct">0%</span></div>
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="mode-bar">
+  <button class="mode-btn active" id="mode-all" onclick="setFilter('all')">Todas</button>
+  <button class="mode-btn" id="mode-vf" onclick="setFilter('vf')">Solo V/F</button>
+  <button class="mode-btn" id="mode-mc" onclick="setFilter('mc')">Solo Múltiple</button>
+</div>
+
+<div id="quiz-area"></div>
+
+<div class="nav" id="nav-bar">
+  <button class="nav-btn" id="prev-btn" onclick="changeQ(-1)" disabled>← Anterior</button>
+  <span class="q-ctr" id="q-ctr">1 / —</span>
+  <button class="nav-btn next-btn" id="next-btn" onclick="changeQ(1)" disabled>Siguiente →</button>
+</div>
+
+</div>
+
+<script>
+// ─── PREGUNTAS ───────────────────────────────────────────────────────────────
+// type: 'vf' = Verdadero/Falso, 'mc' = múltiple choice
+const ALL = [
+  // ── V/F ──────────────────────────────────────
+  {type:'vf',cat:'DER → Tablas',q:'Si una interrelación uno a muchos tiene un atributo, ese atributo se genera en la tabla del lado de muchos.',ans:'V',exp:'Correcto. El atributo de la interrelación "viaja" al lado muchos junto con la clave foránea.'},
+  {type:'vf',cat:'Dependencias',q:'Las dependencias funcionales son un caso especial de las dependencias multivaluadas.',ans:'V',exp:'Verdadero. Una DF X→Y es un caso especial de DMV donde a cada X le corresponde exactamente un Y (no un conjunto).'},
+  {type:'vf',cat:'DDL / DML',q:'Un DDL provee un lenguaje para indicar los atributos de una tabla entre otras cosas.',ans:'V',exp:'Correcto. El DDL (Data Definition Language) define la estructura: CREATE TABLE, ALTER TABLE, indica atributos, tipos, constraints, etc.'},
+  {type:'vf',cat:'DER → Tablas',q:'En un DER, una interrelación uno a uno de tipo "es un" genera un nuevo campo en la tabla que tiene MENOR cantidad de registros, siendo FK que apunta a la de MAYOR cantidad.',ans:'V',exp:'Verdadero. La tabla más específica (menos registros) recibe la FK que apunta a la tabla más general (más registros). Ej: Empleado recibe FK→Persona.'},
+  {type:'vf',cat:'Dependencias',q:'La dependencia funcional X→Y es trivial si Y es un subconjunto de X (Y ⊆ X).',ans:'V',exp:'Correcto. Trivial = no aporta información nueva. Si Y ya está dentro de X, decir X→Y es obvio.'},
+  {type:'vf',cat:'Claves',q:'EMPLEADO(Legajo, DNI, Nombre, Apellido, Teléfono): con varios teléfonos por empleado, la clave principal es (Legajo, Teléfono) y (DNI, Teléfono) es clave candidata.',ans:'V',exp:'Correcto. Como hay múltiples teléfonos, se necesita Teléfono en la clave. (Legajo, Tel) es PK y (DNI, Tel) es candidata porque DNI también identifica unívocamente al empleado.'},
+  {type:'vf',cat:'DER → Tablas',q:'Una relación uno a muchos en un DER da origen a una nueva tabla.',ans:'F',exp:'FALSO. Uno a muchos NO genera tabla nueva. Solo agrega una FK en la tabla del lado "muchos" apuntando al lado "uno".'},
+  {type:'vf',cat:'Formas Normales',q:'En el análisis de las Formas Normales cada relación se analiza de manera separada del resto.',ans:'V',exp:'Verdadero. Cada esquema de relación se evalúa independientemente. Una tabla puede estar en 3FN aunque otras no lo estén.'},
+  {type:'vf',cat:'DDL / DML',q:'Un DDL provee un lenguaje para la formulación de consultas entre otras cosas.',ans:'F',exp:'FALSO. Las consultas (SELECT) son DML. El DDL define estructura: CREATE, ALTER, DROP. No formula consultas.'},
+  {type:'vf',cat:'DER → Tablas',q:'En un DER, una interrelación muchos a muchos genera un nuevo atributo en la tabla que más tuplas tiene, siendo FK hacia la tabla que tiene menos registros.',ans:'F',exp:'FALSO. Muchos a muchos genera una NUEVA TABLA INTERMEDIA con dos FKs, una a cada tabla. No modifica ninguna de las tablas existentes.'},
+  {type:'vf',cat:'Dependencias',q:'Una dependencia funcional no trivial es aquella que tiene del lado izquierdo una clave candidata.',ans:'F',exp:'FALSO. No trivial significa que Y no es subconjunto de X. Tener una clave candidata a la izquierda es condición para FNBC, no para ser "no trivial".'},
+  {type:'vf',cat:'Claves',q:'EMPLEADO(Legajo, Nombre, Apellido, Teléfono): con varios teléfonos, "Legajo" es la clave principal y "Teléfono" es clave candidata.',ans:'F',exp:'FALSO. Con múltiples teléfonos, Legajo SOLO no identifica una fila. La clave debe ser (Legajo, Teléfono). Teléfono solo tampoco identifica al empleado, no puede ser clave candidata.'},
+  {type:'vf',cat:'Claves',q:'EMPLEADO(Legajo, Nombre, Apellido, Teléfono): con varios teléfonos, la clave es el conjunto (Legajo, Teléfono).',ans:'V',exp:'Correcto. La combinación (Legajo + Teléfono) identifica unívocamente cada fila: un empleado puede tener varios teléfonos, pero la combinación es única.'},
+  {type:'vf',cat:'DDL / DML',q:'Un DDL provee un lenguaje para eliminar un registro entre otras cosas.',ans:'F',exp:'FALSO. Eliminar registros (DELETE) es DML. El DDL trabaja con estructura de tablas, no con datos.'},
+  {type:'vf',cat:'DER → Tablas',q:'En un DER, una interacción uno a muchos genera una nueva tabla con dos campos que son claves foráneas a cada una de las dos tablas.',ans:'F',exp:'FALSO. Eso describe una relación MUCHOS A MUCHOS. Uno a muchos solo agrega una FK en el lado muchos, no genera tabla nueva.'},
+  {type:'vf',cat:'Formas Normales',q:'Si una relación cumple la Forma Normal 3, necesariamente cumple la Forma Normal 2.',ans:'V',exp:'Verdadero. Las FN son acumulativas: 3FN ⊃ 2FN ⊃ 1FN. Cumplir una forma normal superior implica cumplir todas las anteriores.'},
+  {type:'vf',cat:'DER → Tablas',q:'Si una interrelación uno a muchos en un DER tiene un atributo, este se convierte en atributo de la entidad del lado UNO.',ans:'F',exp:'FALSO. El atributo va del lado MUCHOS, junto con la FK. Recordá: todo lo del vínculo migra al lado muchos.'},
+  {type:'vf',cat:'Claves',q:'Las claves candidatas no necesariamente cumplen con la condición de minimalidad.',ans:'F',exp:'FALSO. Las claves candidatas SÍ deben cumplir minimalidad. Es una de sus condiciones esenciales (unicidad + minimalidad). Si no cumple minimalidad, es superclave pero no candidata.'},
+  {type:'vf',cat:'Fundamentos',q:'El conjunto de todas las tuplas posibles de una instancia de relación es el resultado del producto cartesiano de todos los dominios de los atributos.',ans:'V',exp:'Verdadero. Una relación es un subconjunto del producto cartesiano Dom(A1) × Dom(A2) × ... × Dom(An). Las tuplas válidas son aquellas que cumplen las restricciones del dominio del problema.'},
+  {type:'vf',cat:'Dependencias',q:'Las dependencias funcionales determinan que algunas tuplas no son válidas para el dominio del problema.',ans:'V',exp:'Verdadero. Las DFs son restricciones semánticas: si DNI→Nombre, entonces no puede existir una tupla con el mismo DNI pero diferente nombre. Esa tupla sería inválida.'},
+  {type:'vf',cat:'Dependencias',q:'Las dependencias funcionales junto con las dependencias multivaluadas se utilizan para determinar las claves principales y candidatas.',ans:'F',exp:'FALSO. Solo las DFs se usan para deducir claves (vía clausura F+). Las dependencias multivaluadas no implican minimalidad, por lo que no sirven para determinar claves.'},
+  {type:'vf',cat:'Fundamentos',q:'El dominio de un atributo de una relación puede ser un conjunto infinito.',ans:'V',exp:'Verdadero. Por ejemplo, el dominio de un atributo "Precio" puede ser todos los números reales positivos, que es un conjunto infinito. No hay restricción de finitud en la teoría.'},
+  {type:'vf',cat:'Claves',q:'Una clave candidata no cumple con el requisito de minimalidad como una clave principal.',ans:'F',exp:'FALSO. Las claves candidatas y la principal tienen EXACTAMENTE las mismas condiciones: unicidad y minimalidad. La única diferencia es que la PK es la elegida entre las candidatas.'},
+  {type:'vf',cat:'Formas Normales',q:'El análisis del cumplimiento de las formas normales se realiza por cada esquema de relación independiente de los otros.',ans:'V',exp:'Verdadero. Cada tabla se analiza por separado. Una puede estar en 3FN y otra relacionada no estarlo. El cumplimiento es local a cada esquema.'},
+  {type:'vf',cat:'Formas Normales',q:'La forma normal de Boyce Codd es suficiente para detectar TODAS las anomalías de actualización que pueden producirse.',ans:'F',exp:'FALSO. FNBC previene anomalías por efectos "internos" de la actualización, pero no las causadas por efectos "externos". Para eso existen 4FN y 5FN.'},
+  {type:'vf',cat:'Formas Normales',q:'Las formas normales son de cumplimiento obligatorio para un diseño correcto de una Base de Datos.',ans:'F',exp:'FALSO. Las FN son recomendaciones de diseño, no restricciones técnicas. Un SGBD puede implementar cualquier esquema, normalizado o no.'},
+  {type:'vf',cat:'Fundamentos',q:'Un esquema indeseable no puede ser implementado en un SGBD.',ans:'F',exp:'FALSO. Un SGBD puede implementar cualquier esquema, deseable o no. El problema es que uno indeseable tendrá anomalías de inserción, modificación y eliminación.'},
+  {type:'vf',cat:'DDL / DML',q:'Un DML no es estrictamente un lenguaje de computación sino una forma de modelar el dominio del problema.',ans:'F',exp:'FALSO. El DML (Data Manipulation Language) sí es un lenguaje de computación real. SELECT, INSERT, UPDATE, DELETE son operaciones concretas sobre datos.'},
+  {type:'vf',cat:'Fundamentos',q:'Cada tupla es una instancia de un esquema de relación.',ans:'V',exp:'Verdadero. El esquema define la estructura (atributos, tipos). Cada tupla es una "fila" concreta que sigue esa estructura: una instancia particular del esquema.'},
+  {type:'vf',cat:'Dependencias',q:'Las dependencias funcionales se definen en base al dominio del problema.',ans:'V',exp:'Verdadero. Las DFs vienen del significado de los datos, no de los datos en sí. Ej: "el DNI determina el nombre" es una regla del dominio (padrón), no algo que se deduce mirando filas.'},
+  {type:'vf',cat:'Formas Normales',q:'Cuando normalizo una relación lo que hago es dividirla para que cumpla con las formas normales.',ans:'V',exp:'Verdadero. Normalizar = descomponer una relación en relaciones más pequeñas que cumplan con las FN, preservando información (sin pérdida) y dependencias.'},
+  {type:'vf',cat:'Dependencias',q:'Una relación puede tener una o varias dependencias multivaluadas.',ans:'V',exp:'Verdadero. Una relación puede tener múltiples DMV. Ej: un empleado puede tener múltiples habilidades (DMV1) y múltiples proyectos (DMV2).'},
+  {type:'vf',cat:'Dependencias',q:'La Implicación de Dependencias funcionales permite descomponer una DF en varias para normalizar una relación.',ans:'V',exp:'Verdadero. Los axiomas de Armstrong (y reglas derivadas como descomposición) permiten partir X→YZ en X→Y y X→Z, lo que facilita la normalización.'},
+  {type:'vf',cat:'Fundamentos',q:'La operación de división del Álgebra Relacional permite determinar si todos los valores clave de una relación son valor de un campo en otra relación.',ans:'V',exp:'Verdadero. La división (÷) responde preguntas tipo "¿qué proveedores suministran TODOS los productos?". Encuentra los valores que se relacionan con todos los de una segunda relación.'},
+  {type:'vf',cat:'Formas Normales',q:'Si un esquema está normalizado significa que no puede ser subdividido sin pérdida de información.',ans:'V',exp:'Verdadero. Una descomposición normalizada es "sin pérdida" (lossless): el JOIN de las partes recupera exactamente la relación original.'},
+  {type:'vf',cat:'Claves',q:'Las claves se deducen a partir de las Dependencias Funcionales y de las Multivaluadas.',ans:'F',exp:'FALSO. Las claves se deducen SOLO a partir de las DFs (usando la clausura F+). Las dependencias multivaluadas no implican minimalidad, por eso no determinan claves.'},
+  {type:'vf',cat:'Fundamentos',q:'A todos los atributos de una relación se les puede definir un dominio.',ans:'V',exp:'Verdadero. Todo atributo tiene un dominio, que define el conjunto de valores válidos (ej: enteros positivos, cadenas de hasta 50 chars, fechas, etc.).'},
+  {type:'vf',cat:'Claves',q:'Si una relación no tiene dependencias funcionales ni de junta, no se le puede definir una clave principal.',ans:'F',exp:'FALSO. Si no hay DFs, la clave es el conjunto de TODOS los atributos de la relación (la única manera de identificar cada tupla es usando todos sus valores).'},
+  {type:'vf',cat:'Claves',q:'Una clave foránea siempre apunta a una clave de OTRA relación.',ans:'F',exp:'FALSO. Una FK puede apuntar a una clave de la MISMA relación. Ejemplo clásico: tabla EMPLEADO con un campo "jefe" que es FK→EMPLEADO.legajo (árbol jerárquico).'},
+  {type:'vf',cat:'DER → Tablas',q:'Cuando encontramos un ciclo en el DER con información redundante, da lo mismo eliminar cualquier interrelación del ciclo.',ans:'F',exp:'FALSO. Cada interrelación del ciclo tiene un significado semántico diferente. Hay que analizar cuál genera redundancia y eliminar esa específicamente.'},
+  {type:'vf',cat:'Dependencias',q:'La clausura de F (F+) se utiliza para determinar la clave.',ans:'V',exp:'Verdadero. F+ es el conjunto de todas las DFs que pueden deducirse de F. Calculando la clausura de un conjunto de atributos bajo F+, podemos determinar si ese conjunto es clave.'},
+  {type:'vf',cat:'Claves',q:'Si un conjunto de atributos determina toda la relación, entonces es una clave.',ans:'F',exp:'FALSO. Eso lo hace superclave, pero para ser CLAVE también debe cumplir MINIMALIDAD: no debe sobrar ningún atributo. Una superclave no minimal no es clave.'},
+  {type:'vf',cat:'Claves',q:'Si en una relación encuentro más de una clave candidata, quiere decir que la relación está desnormalizada.',ans:'F',exp:'FALSO. Tener múltiples claves candidatas es perfectamente normal y no implica desnormalización. Ej: EMPLEADO puede tener Legajo y DNI como candidatas simultáneamente.'},
+  {type:'vf',cat:'Dependencias',q:'Una dependencia funcional no trivial es la que tiene más de un atributo del lado izquierdo.',ans:'F',exp:'FALSO. No trivial significa que Y NO es subconjunto de X. No tiene nada que ver con la cantidad de atributos del lado izquierdo.'},
+  {type:'vf',cat:'DER → Tablas',q:'Para guardar un árbol jerárquico de datos utilizo una relación con una FK a sí misma.',ans:'V',exp:'Verdadero. Ej: EMPLEADO(legajo, nombre, legajo_jefe FK→EMPLEADO.legajo). La FK apunta a la misma tabla para representar la jerarquía.'},
+  {type:'vf',cat:'Claves',q:'Nunca puedo permitir nulos en los atributos que constituyen una FK.',ans:'F',exp:'FALSO. Los nulos en FK son permitidos y tienen sentido: indican que la entidad no tiene una relación con la otra. Ej: un empleado sin jefe tiene legajo_jefe = NULL.'},
+  {type:'vf',cat:'Claves',q:'Nunca puedo permitir nulos en los atributos que constituyen una PK.',ans:'V',exp:'Verdadero. La PK debe identificar unívocamente cada tupla. NULL significa "desconocido" y no puede usarse como identificador único.'},
+  {type:'vf',cat:'Claves',q:'Nunca puedo permitir nulos en los atributos que constituyen una clave candidata.',ans:'V',exp:'Verdadero. Las claves candidatas tienen las mismas restricciones que la PK: deben ser únicas y no nulas, ya que también son identificadores unívocas de la tupla.'},
+  {type:'vf',cat:'Fundamentos',q:'Una relación uno a muchos surge del análisis del dominio del problema.',ans:'V',exp:'Verdadero. Las cardinalidades (1:N, N:M, 1:1) se determinan entendiendo las reglas de negocio del dominio, no de los datos. Es una decisión semántica.'},
+  {type:'vf',cat:'DDL / DML',q:'Un DDL provee un lenguaje para crear un nuevo schema entre otras cosas.',ans:'V',exp:'Verdadero. CREATE SCHEMA/DATABASE es una operación DDL. El DDL gestiona toda la definición de la estructura de la base de datos.'},
+  {type:'vf',cat:'Formas Normales',q:'El cumplimiento de una FN por parte de una relación es independiente del cumplimiento de las FN por otras relaciones vinculadas.',ans:'V',exp:'Verdadero. Cada relación se analiza por separado. Una tabla puede estar en 3FN aunque esté relacionada con tablas que no lo estén.'},
+  {type:'vf',cat:'DER → Tablas',q:'Una interrelación muchos a muchos genera una nueva tabla con dos atributos que son FK a cada una de las claves de ambas tablas.',ans:'V',exp:'Verdadero. Ej: Alumno(dni) ↔ Materia(cod) genera Inscripción(dni FK→Alumno, cod FK→Materia). La tabla intermedia tiene exactamente dos FKs.'},
+  {type:'vf',cat:'DER → Tablas',q:'En un DER, una interrelación uno a uno "es un" genera FK en la tabla de MAYOR cantidad de registros, apuntando a la de MENOR.',ans:'F',exp:'FALSO. Es al revés: la FK va en la tabla de MENOR cantidad de registros (la más específica). Ej: Empleado (menos registros) tiene FK→Persona.'},
+  {type:'vf',cat:'DER → Tablas',q:'Una interrelación uno a muchos genera un atributo FK en la relación del lado UNO que apunta al lado de MUCHOS.',ans:'F',exp:'FALSO. La FK va en el lado MUCHOS apuntando al lado UNO. Ej: en Cliente(1)–Pedido(N), la tabla Pedido tiene FK→Cliente.'},
+  {type:'vf',cat:'Formas Normales',q:'Es condición necesaria para FNBC que todas las DFs no tengan atributos no clave que dependan de PARTE de la clave.',ans:'V',exp:'Verdadero. Eso describe la condición de 2FN (no dependencias parciales), que es necesaria para llegar a FNBC (ya que FNBC ⊃ 3FN ⊃ 2FN).'},
+  {type:'vf',cat:'Fundamentos',q:'Un esquema de relación es el conjunto de los atributos de la relación.',ans:'V',exp:'Verdadero. El esquema R(A1, A2, ..., An) define la estructura: los atributos y sus dominios. Las tuplas son instancias del esquema.'},
+  {type:'vf',cat:'Formas Normales',q:'Para que un esquema esté en 3FN no debe existir una DF no trivial que NO tenga como lado izquierdo una clave candidata.',ans:'F',exp:'FALSO. Esa es la definición de FNBC, no de 3FN. 3FN permite que el lado derecho sea parte de alguna clave candidata, incluso si el izquierdo no lo es.'},
+  {type:'vf',cat:'Fundamentos',q:'El dominio de un atributo siempre es un conjunto finito.',ans:'F',exp:'FALSO. El dominio puede ser infinito. Ej: el conjunto de todos los números reales positivos, o todas las cadenas de texto posibles.'},
+  {type:'vf',cat:'DER → Tablas',q:'Una interrelación muchos a muchos genera un tercer esquema de relación con FK apuntando a ambas entidades vinculadas.',ans:'V',exp:'Verdadero. Esa tabla intermedia (o de unión) tiene exactamente una FK hacia cada una de las dos tablas originales.'},
+  {type:'vf',cat:'Claves',q:'Para que un conjunto de atributos sea clave candidata NO debe cumplir la condición de minimalidad.',ans:'F',exp:'FALSO. La minimalidad es OBLIGATORIA para ser clave candidata. Sin minimalidad, es superclave pero no candidata.'},
+  {type:'vf',cat:'Claves',q:'Las claves candidatas de una relación cumplen con las mismas condiciones que la clave principal.',ans:'V',exp:'Verdadero. Ambas deben cumplir: unicidad (identifican unívocamente cada tupla) y minimalidad (no sobran atributos). La PK es la candidata elegida.'},
+  {type:'vf',cat:'Fundamentos',q:'Un SGBD debe garantizar la calidad de los datos.',ans:'F',exp:'FALSO. Un SGBD debe garantizar Integridad, Consistencia y Durabilidad (ACID), no "calidad" en sentido genérico. La calidad del diseño es responsabilidad del desarrollador.'},
+  {type:'vf',cat:'DDL / DML',q:'Una dependencia funcional no trivial es aquella que tiene del lado izquierdo una clave foránea.',ans:'F',exp:'FALSO. No trivial significa Y ⊄ X. No tiene nada que ver con si el lado izquierdo es FK o no. Confusión clásica del parcial.'},
+  {type:'vf',cat:'DDL / DML',q:'Un DML Data Manipulation Language no es estrictamente un lenguaje de computación sino una forma de modelar el dominio del problema.',ans:'F',exp:'FALSO. El DML sí es un lenguaje de computación. Permite manipular datos con operaciones concretas: SELECT, INSERT, UPDATE, DELETE.'},
+  {type:'vf',cat:'Dependencias',q:'Una dependencia funcional trivial es aquella que tiene del lado izquierdo una clave foránea.',ans:'F',exp:'FALSO. Trivial significa Y ⊆ X (Y es subconjunto de X). No tiene relación con si el lado izquierdo es FK o clave candidata.'},
+
+  // ── MÚLTIPLE CHOICE ──────────────────────────────────────────────────────
+  {type:'mc',cat:'DDL / DML',q:'Los gestores de bases de datos relacionales deben proveer un DDL para... (seleccioná las correctas)',
+   opts:['Generar el Diccionario de Datos','Poder modificar la estructura de las tablas','Realizar las operaciones de ingreso de datos','Eliminar registros de una tabla','Poder implementar el diseño en el SGBD'],
+   ans:[0,1,4],
+   exp:'El DDL permite: generar el diccionario de datos, modificar estructuras de tablas e implementar el diseño en el SGBD. Ingresar o eliminar datos son operaciones DML.'},
+  {type:'mc',cat:'Dependencias',q:'La expresión de una dependencia funcional (si t1[X]=t2[X] → no puede haber t1[Y]≠t2[Y]) quiere decir...',
+   opts:['En las tuplas donde se repitan los valores de X, obligatoriamente se deben repetir los de Y','Que no deben existir valores repetidos de Y para que exista DF','Que si X es igual en dos tuplas, los valores de Y deben ser siempre distintos','Que deben existir valores repetidos de X en distintas tuplas para que exista DF'],
+   ans:[0],
+   exp:'Correcta la A. Si dos tuplas coinciden en X, DEBEN coincidir en Y. X "determina" a Y: conocer X alcanza para saber Y.'},
+  {type:'mc',cat:'Transacciones',q:'Una transacción...',
+   opts:['Se define en base al análisis del dominio del problema','Se define como un conjunto de operaciones que obligatoriamente deben ser recuperadas por el SGBD','Es parte del diseño de la base de datos','Se define al momento de la operación y las implementa la aplicación cliente','Se define como un conjunto de operaciones que no pueden fallar'],
+   ans:[0,3],
+   exp:'Una transacción se define según el dominio del problema (reglas de negocio) y la implementa la aplicación cliente. Si falla, el SGBD garantiza que NINGUNA operación se ejecute (rollback). No son "operaciones que no pueden fallar" sino que deben ser atómicas.'},
+  {type:'mc',cat:'Dependencias',q:'La implicación de las dependencias funcionales...',
+   opts:['Permite identificar un esquema indeseable','Se utiliza para la determinación de las claves de un esquema de relación','Se puede determinar usando los axiomas de inferencia','Es la capacidad que tienen las DFs de deducir un nuevo conjunto de DFs a partir de un conjunto dado','Requiere que F (implicante) tenga más de una DF'],
+   ans:[0,1,2,3],
+   exp:'La implicación de DFs permite identificar esquemas indeseables, determinar claves, se calcula con axiomas de Armstrong, y es la capacidad de deducir nuevas DFs (clausura F+). No requiere más de una DF.'},
+  {type:'mc',cat:'Claves',q:'¿Cuál de las siguientes afirmaciones sobre claves es verdadera?',
+   opts:['Una clave no puede contener todos los atributos de una relación','Si un conjunto de atributos determina a toda la relación entonces ese conjunto es clave','Las claves candidatas son aquellas que no cumplen con la condición de minimalidad','Ninguna de las otras respuestas','El conjunto de todos los atributos siempre es clave'],
+   ans:[3],
+   exp:'La correcta es "Ninguna de las otras". A es falsa (la clave puede ser todos los atributos). B es falsa (necesita además minimalidad para ser clave, no solo superclave). C es falsa (candidatas SÍ cumplen minimalidad). E es falsa (todos los atributos forman una superclave, pero no siempre es mínima).'},
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let filter = 'all';
+let active = [];
+let current = 0;
+let answered = {};
+const LETTERS = ['A','B','C','D','E'];
+
+function setFilter(f){
+  filter = f;
+  ['all','vf','mc'].forEach(x=>document.getElementById('mode-'+x).classList.toggle('active',x===f));
+  active = ALL.filter(q=> f==='all'||q.type===f);
+  current = 0;
+  answered = {};
+  document.getElementById('next-btn').disabled = true;
+  render();
+}
+
+function updateStats(){
+  const done = Object.keys(answered).length;
+  const correct = Object.keys(answered).filter(i=>{
+    const q=active[i];
+    if(q.type==='vf') return answered[i]===q.ans;
+    return arrEq(answered[i],q.ans);
+  }).length;
+  const wrong = done - correct;
+  const rem = active.length - done;
+  document.getElementById('s-q').textContent = Math.min(current+1, active.length);
+  document.getElementById('s-ok').textContent = correct;
+  document.getElementById('s-err').textContent = wrong;
+  document.getElementById('s-rem').textContent = rem;
+  const pct = active.length ? Math.round((done/active.length)*100) : 0;
+  document.getElementById('prog').style.width = pct+'%';
+  document.getElementById('p-pct').textContent = pct+'%';
+  document.getElementById('q-ctr').textContent = (current+1)+' / '+active.length;
+}
+
+function arrEq(a,b){
+  if(!a||!b) return false;
+  return a.length===b.length && [...a].sort().every((v,i)=>[...b].sort()[i]===v);
+}
+
+function isCorrect(i){
+  const q=active[i], a=answered[i];
+  if(!a && a!==0) return false;
+  if(q.type==='vf') return a===q.ans;
+  return arrEq(a,q.ans);
+}
+
+function render(){
+  if(!active.length){setFilter('all');return;}
+  updateStats();
+  const area = document.getElementById('quiz-area');
+  if(current>=active.length){showResult(area);return;}
+  document.getElementById('nav-bar').style.display='flex';
+  document.getElementById('prev-btn').disabled = current===0;
+  document.getElementById('next-btn').disabled = !(current in answered);
+  const q = active[current];
+  const isAns = current in answered;
+  const a = answered[current];
+
+  let optsHTML = '';
+  if(q.type==='vf'){
+    const cv = isAns ? (q.ans==='V'?'correct':'wrong') : '';
+    const cf = isAns ? (q.ans==='F'?'correct':'wrong') : '';
+    const neutralV = isAns && a==='F' && q.ans!=='V' ? 'neutral-show' : '';
+    const neutralF = isAns && a==='V' && q.ans!=='F' ? 'neutral-show' : '';
+    optsHTML = `<div class="vf-opts">
+      <button class="vf-btn V ${isAns?(a==='V'?(q.ans==='V'?'correct':'wrong'):(q.ans==='V'?'correct neutral-show':'neutral-show')):''}" ${isAns?'disabled':''} onclick="selectVF('V')">✓ Verdadero</button>
+      <button class="vf-btn F ${isAns?(a==='F'?(q.ans==='F'?'correct':'wrong'):(q.ans==='F'?'correct neutral-show':'neutral-show')):''}" ${isAns?'disabled':''} onclick="selectVF('F')">✗ Falso</button>
+    </div>`;
+  } else {
+    const sel = isAns ? (answered[current]||[]) : [];
+    optsHTML = `<div class="mc-opts">${q.opts.map((opt,i)=>{
+      let cls='';
+      if(isAns){
+        if(q.ans.includes(i)) cls='correct';
+        else if(sel.includes(i)) cls='wrong';
+        else cls='neutral-show';
+      }
+      return `<button class="mc-btn ${cls}" ${isAns?'disabled':''} onclick="selectMC(${i})">
+        <span class="mc-letter">${LETTERS[i]}</span><span>${opt}</span>
+      </button>`;
+    }).join('')}</div>`;
+  }
+
+  const wrongAns = isAns && !isCorrect(current);
+  area.innerHTML = `<div class="card">
+    <div class="card-top">
+      <span class="cat-pill">${q.cat}</span>
+      <span class="q-num">#${current+1} · ${q.type==='vf'?'V/F':'Múltiple'}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    ${optsHTML}
+    <div class="exp ${isAns?'show':''} ${wrongAns?'wrong-exp':''}">
+      <span class="exp-label">${isAns?(isCorrect(current)?'✓ correcto':'explicación'):'exp'}</span>
+      ${q.exp}
+    </div>
+  </div>`;
+}
+
+function selectVF(v){
+  if(current in answered) return;
+  answered[current] = v;
+  document.getElementById('next-btn').disabled = false;
+  render();
+}
+
+function selectMC(i){
+  if(current in answered) return;
+  const q = active[current];
+  if(q.ans.length===1){
+    answered[current]=[i];
+    document.getElementById('next-btn').disabled=false;
+    render();
+  } else {
+    // multi-select: toggle pending
+    if(!window._pending) window._pending=[];
+    const idx = window._pending.indexOf(i);
+    if(idx>=0) window._pending.splice(idx,1);
+    else window._pending.push(i);
+    // re-render pending
+    document.querySelectorAll('.mc-btn').forEach((btn,j)=>{
+      btn.style.borderColor = window._pending.includes(j)?'rgba(91,141,239,0.5)':'';
+      btn.style.background = window._pending.includes(j)?'rgba(91,141,239,0.08)':'';
+    });
+    if(!document.getElementById('confirm-btn')){
+      const nav = document.getElementById('nav-bar');
+      const btn = document.createElement('button');
+      btn.id='confirm-btn';
+      btn.className='nav-btn next-btn';
+      btn.style.cssText='margin-bottom:1rem;width:100%';
+      btn.textContent='Confirmar selección';
+      btn.onclick=()=>{answered[current]=[...window._pending];window._pending=[];document.getElementById('next-btn').disabled=false;btn.remove();render();};
+      document.getElementById('quiz-area').after(btn);
+    }
+  }
+}
+
+function changeQ(dir){
+  window._pending=[];
+  const c=document.getElementById('confirm-btn');
+  if(c)c.remove();
+  const next=current+dir;
+  if(next<0||next>active.length) return;
+  current=next;
+  render();
+}
+
+function showResult(area){
+  document.getElementById('nav-bar').style.display='none';
+  const total=active.length;
+  const correct=Object.keys(answered).filter(i=>isCorrect(parseInt(i))).length;
+  const wrong=total-correct;
+  const pct=Math.round((correct/total)*100);
+  const circ=2*Math.PI*60;
+  const off=circ-(pct/100)*circ;
+  const col=pct>=80?'#2dd4a0':pct>=60?'#5b8def':'#f06f6f';
+  let title,msg;
+  if(pct>=90){title='¡Excelente!';msg='Estás muy preparado. Ese parcial lo pasás sin problema.';}
+  else if(pct>=75){title='¡Muy bien!';msg='Sólido. Repasá los que fallaste y vas a estar ready.';}
+  else if(pct>=55){title='Va bien, pero falta';msg='Buen avance. Concentrá en los temas donde erraste.';}
+  else{title='Hay que estudiar más';msg='Volvé al resumen, repasá los conceptos y volvé a intentarlo.';}
+
+  const missed = Object.keys(answered).filter(i=>!isCorrect(parseInt(i))).map(i=>{
+    const q=active[i];
+    const av=q.type==='vf'?`Resp. correcta: ${q.ans==='V'?'Verdadero':'Falso'}`:
+      `Resp. correcta: ${q.ans.map(x=>LETTERS[x]).join(', ')} — ${q.ans.map(x=>q.opts[x]).join(' / ')}`;
+    return `<div class="missed-item"><strong>Pregunta ${parseInt(i)+1} · ${q.cat}</strong>${q.q}<div class="missed-ans">${av}</div></div>`;
+  }).join('');
+
+  area.innerHTML=`<div class="card result">
+    <div class="ring-wrap">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="ring-bg" cx="75" cy="75" r="60"/>
+        <circle class="ring-fg" cx="75" cy="75" r="60" stroke="${col}" stroke-dasharray="${circ}" stroke-dashoffset="${circ}" id="rfg"/>
+      </svg>
+      <div class="ring-inner"><span class="ring-pct">${pct}%</span><span class="ring-lbl">${correct}/${total}</span></div>
+    </div>
+    <div class="result-title">${title}</div>
+    <div class="result-msg">${msg}</div>
+    <div class="rs-grid">
+      <div class="rs"><div class="rsv green">${correct}</div><div class="rsl">Correctas</div></div>
+      <div class="rs"><div class="rsv red">${wrong}</div><div class="rsl">Incorrectas</div></div>
+      <div class="rs"><div class="rsv blue">${pct}%</div><div class="rsl">Puntaje</div></div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">Volver a intentar</button>
+    ${missed?`<div class="missed-section"><div class="missed-title">Preguntas que fallaste</div>${missed}</div>`:''}
+  </div>`;
+  setTimeout(()=>{const r=document.getElementById('rfg');if(r)r.style.strokeDashoffset=off;},100);
+}
+
+function restartQuiz(){
+  current=0;answered={};window._pending=[];
+  document.getElementById('nav-bar').style.display='flex';
+  document.getElementById('next-btn').disabled=true;
+  render();
+}
+
+// init
+setFilter('all');
+</script>
+</body>
+</html>

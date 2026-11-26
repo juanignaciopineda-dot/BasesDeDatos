@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego - Parcial Base de Datos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h2 { color: #333; }
+        .progress { color: #888; font-size: 14px; margin-bottom: 20px; }
+        .question { font-size: 18px; font-weight: bold; margin-bottom: 30px; min-height: 60px; color: #2c3e50; }
+        .btn {
+            padding: 12px 24px; margin: 10px; border: none; border-radius: 6px;
+            font-size: 16px; cursor: pointer; color: white; transition: 0.3s;
+        }
+        .btn-true { background-color: #27ae60; }
+        .btn-true:hover { background-color: #219150; }
+        .btn-false { background-color: #c0392b; }
+        .btn-false:hover { background-color: #a5281b; }
+        .feedback { font-weight: bold; margin-top: 20px; min-height: 24px; }
+        .correct { color: #27ae60; }
+        .incorrect { color: #c0392b; }
+        .hidden { display: none; }
+        .score-board { font-size: 22px; font-weight: bold; color: #2980b9; }
+        .btn-restart { background-color: #3498db; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="quiz-section">
+        <h2>📚 Preguntero: Base de Datos</h2>
+        <div class="progress" id="progress">Pregunta 1 de X</div>
+        <div class="question" id="question">Cargando pregunta...</div>
+        
+        <div>
+            <button class="btn btn-true" onclick="checkAnswer(true)">Verdadero</button>
+            <button class="btn btn-false" onclick="checkAnswer(false)">Falso</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="result-section" class="hidden">
+        <h2>🎯 ¡Juego Terminado!</h2>
+        <div class="score-board" id="score-board">Obtuviste X de Y correctas.</div>
+        <button class="btn btn-restart" onclick="restartGame()">Volver a Jugar</button>
+    </div>
+</div>
+
+<script>
+    // Banco de preguntas extraídas de tus apuntes
+    const questions = [
+        { q: "Un índice hash bitmap la pseudoclave es un número binario.", answer: true },
+        { q: "En una ejecución optimizada los predicados locales se ejecutan primero.", answer: true },
+        { q: "El uso del Left Join siempre produce filas con campos con valor null.", answer: false },
+        { q: "Las transacciones sólo pueden actuar sobre una sola tabla.", answer: false },
+        { q: "Los predicados locales solo pueden ser comparaciones de igualdad.", answer: false },
+        { q: "En una base de datos a los usuarios se les debe otorgar los mínimos privilegios necesarios.", answer: true },
+        { q: "La cláusula HAVING solo se puede aplicar si existe la cláusula GROUP BY.", answer: false },
+        { q: "Un predicado local es una expresión lógica que permite filtrar las tuplas de solo una tabla.", answer: true },
+        { q: "Los índices BTree son óptimos en consultas del tipo '... WHERE monto > ...'.", answer: true },
+        { q: "EI SQL injection se mitiga usando consultas parametrizadas desde las aplicaciones cliente.", answer: true },
+        { q: "En MongoDB se admiten las transacciones ACID.", answer: true },
+        { q: "NO se pueden usar schemas en MongoDB.", answer: false },
+        { q: "Hay un conflicto cuando sobre un ítem una transacción quiere tomar un cierre de lectura y ya otra transacción tiene un cierre de escritura.", answer: true },
+        { q: "Una ejecución de transacciones concurrentes es 'serializable' si se ejecutan una después de la otra y NO en forma entrelazada.", answer: false },
+        { q: "Los predicados de junta pueden tener un operador que no sea de igualdad.", answer: true }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question');
+    const progressEl = document.getElementById('progress');
+    const feedbackEl = document.getElementById('feedback');
+    const quizSection = document.getElementById('quiz-section');
+    const resultSection = document.getElementById('result-section');
+    const scoreBoard = document.getElementById('score-board');
+
+    function loadQuestion() {
+        feedbackEl.innerHTML = "";
+        const currentQ = questions[currentQuestionIndex];
+        questionEl.innerText = currentQ.q;
+        progressEl.innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+    }
+
+    function checkAnswer(userAnswer) {
+        const currentQ = questions[currentQuestionIndex];
+        
+        if (userAnswer === currentQ.answer) {
+            score++;
+            feedbackEl.innerText = "✅ ¡Correcto!";
+            feedbackEl.className = "feedback correct";
+        } else {
+            feedbackEl.innerText = "❌ Incorrecto. La respuesta era " + (currentQ.answer ? "Verdadero" : "Falso");
+            feedbackEl.className = "feedback incorrect";
+        }
+
+        // Esperar 1.5 segundos antes de pasar a la siguiente
+        setTimeout(() => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }, 1500);
+    }
+
+    function showResults() {
+        quizSection.classList.add('hidden');
+        resultSection.classList.remove('hidden');
+        scoreBoard.innerText = `Lograste ${score} respuestas correctas de ${questions.length}.`;
+    }
+
+    function restartGame() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizSection.classList.remove('hidden');
+        resultSection.classList.add('hidden');
+        loadQuestion();
+    }
+
+    // Iniciar el juego por primera vez
+    loadQuestion();
+</script>
+
+</body>
+</html>

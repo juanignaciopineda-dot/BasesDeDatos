@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakila SQL Master - Lista Consolidada</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --success-color: #22c55e;
+            --secondary-color: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            padding: 15px 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-bg {
+            background: var(--border-color);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: var(--success-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            border-left: 5px solid var(--primary-color);
+            padding-left: 15px;
+            margin-top: 40px;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nivel-status {
+            font-size: 0.5em;
+            color: var(--secondary-color);
+            font-weight: normal;
+        }
+
+        .exercise-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .exercise-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .exercise-item:hover {
+            background: #f8fafc;
+        }
+
+        .exercise-header {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .exercise-item input[type="checkbox"] {
+            margin-top: 5px;
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .exercise-content {
+            flex: 1;
+        }
+
+        .exercise-item.completed strong, 
+        .exercise-item.completed .desc-text {
+            text-decoration: line-through;
+            color: #94a3b8;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .tag-nivel-1 { background: #dcfce7; color: #166534; }
+        .tag-nivel-2 { background: #fef9c3; color: #854d0e; }
+        .tag-nivel-3 { background: #fee2e2; color: #991b1b; }
+
+        .source {
+            font-style: italic;
+            color: #6366f1;
+            font-size: 0.85em;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .btn-solution {
+            margin-top: 10px;
+            padding: 6px 12px;
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--primary-color);
+            transition: all 0.2s;
+        }
+
+        .btn-solution:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .solution-block {
+            display: none;
+            margin-top: 15px;
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .solution-block.visible {
+            display: block;
+        }
+
+        .btn-clear {
+            display: block;
+            margin: 30px auto 0;
+            padding: 10px 20px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-clear:hover { background: #dc2626; }
+
+        code {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Sakila SQL Master - Guía Consolidada</h1>
+    <p class="description">Todos los ejercicios de la carpeta organizados por dificultad.</p>
+
+    <div class="progress-container">
+        <div class="progress-text">
+            <span>Progreso General</span>
+            <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+    </div>
+
+    <h2 id="h-nivel-1">Nivel 1: Básico <span class="nivel-status" id="status-1"></span></h2>
+    <div class="exercise-list" id="nivel-1-list"></div>
+
+    <h2 id="h-nivel-2">Nivel 2: Intermedio <span class="nivel-status" id="status-2"></span></h2>
+    <div class="exercise-list" id="nivel-2-list"></div>
+
+    <h2 id="h-nivel-3">Nivel 3: Avanzado <span class="nivel-status" id="status-3"></span></h2>
+    <div class="exercise-list" id="nivel-3-list"></div>
+
+    <button class="btn-clear" onclick="clearProgress()">Reiniciar Progreso</button>
+</div>
+
+<script>
+    const exercises = [
+        // NIVEL 1
+        { id: 1, nivel: 1, title: "Listar Clientes", desc: "Mostrar el apellido y nombre de todos los clientes.", source: "07-ejercicios-parcial.sql", sql: "SELECT first_name, last_name FROM customer;" },
+        { id: 2, nivel: 1, title: "Clientes Activos", desc: "Mostrar el apellido y nombre de los clientes activos.", source: "07-ejercicios-parcial.sql", sql: "SELECT first_name, last_name FROM customer WHERE active = 1;" },
+        { id: 3, nivel: 1, title: "Contar Activos", desc: "Mostrar la cantidad de Clientes activos.", source: "07-ejercicios-parcial.sql", sql: "SELECT COUNT(*) FROM customer WHERE active = 1;" },
+        { id: 4, nivel: 1, title: "Orden Alfabético", desc: "Mostrar la lista de clientes ordenada alfabéticamente.", source: "07-ejercicios-parcial.sql", sql: "SELECT first_name, last_name FROM customer ORDER BY first_name, last_name DESC;" },
+        { id: 5, nivel: 1, title: "Lenguajes", desc: "Mostrar todos los lenguajes registrados.", source: "07-ejercicios-parcial.sql", sql: "SELECT * FROM language;" },
+        { id: 6, nivel: 1, title: "Último Alquiler", desc: "¿Cuál es la fecha del último alquiler registrado en la base de datos?", source: "07-ejercicios-parcial.sql", sql: "SELECT MAX(rental_date) FROM rental;" },
+        { id: 7, nivel: 1, title: "Ratings", desc: "Muestra los diferentes ratings (clasificaciones) que existen en la tabla de películas.", source: "Ejercicios_Sakila.html", sql: "SELECT DISTINCT rating FROM film;" },
+        
+        // NIVEL 2
+        { id: 101, nivel: 2, title: "Datos Completos Cliente", desc: "Mostrar los datos de los clientes incluyendo dirección, ciudad y país.", source: "07-ejercicios-parcial.sql", sql: "SELECT c.first_name, c.last_name, ad.address, ci.city, co.country FROM customer c LEFT JOIN address ad ON ad.address_id = c.address_id LEFT JOIN city ci ON ad.city_id = ci.city_id LEFT JOIN country co ON ci.country_id = co.country_id;" },
+        { id: 102, nivel: 2, title: "Filmes por Actor", desc: "Mostrar los filmes en los que participó un determinado actor_id.", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title FROM film_actor fi JOIN film f ON f.film_id = fi.film_id WHERE fi.actor_id = 2;" },
+        { id: 103, nivel: 2, title: "Rentas por Cliente", desc: "Mostrar la cantidad de alquileres que realizó cada cliente (customer_id).", source: "07-ejercicios-parcial.sql", sql: "SELECT customer_id, COUNT(rental_id) FROM rental GROUP BY customer_id;" },
+        { id: 104, nivel: 2, title: "Rentas entre Fechas", desc: "Mostrar todas los alquileres realizados entre dos fechas determinadas.", source: "07-ejercicios-parcial.sql", sql: "SELECT * FROM rental WHERE rental_date BETWEEN '2005-05-24' AND '2005-05-30';" },
+        { id: 105, nivel: 2, title: "Películas y Cantidad Rentas", desc: "Mostrar el nombre de la película y cantidad de veces que fue alquilada.", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title, COUNT(r.rental_id) FROM rental r JOIN inventory i ON i.inventory_id = r.inventory_id JOIN film f ON f.film_id = i.film_id GROUP BY f.film_id;" },
+        { id: 106, nivel: 2, title: "Ranking Alquileres", desc: "Establecer un ranking de alquileres que muestre las películas más alquiladas.", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title, COUNT(r.rental_id) as cant FROM rental r JOIN inventory i ON i.inventory_id = r.inventory_id JOIN film f ON f.film_id = i.film_id GROUP BY f.film_id ORDER BY cant DESC;" },
+        { id: 107, nivel: 2, title: "Copias por Película", desc: "¿Cuántos ejemplares hay de cada película?", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title, COUNT(i.inventory_id) FROM inventory i JOIN film f ON i.film_id = f.film_id GROUP BY f.film_id;" },
+        { id: 108, nivel: 2, title: "Personal con Dirección", desc: "Listá todos los empleados (staff) con su nombre, apellido, dirección completa y tienda.", source: "07-ejercicios-parcial.sql", sql: "SELECT st.first_name, st.last_name, ad.address, ci.city, co.country FROM staff st JOIN address ad ON st.address_id = ad.address_id JOIN city ci ON ci.city_id = ad.city_id JOIN country co ON co.country_id = ci.country_id;" },
+        { id: 109, nivel: 2, title: "Recaudación por Tienda", desc: "Para cada tienda, calculá el total recaudado por año y mes.", source: "07-ejercicios-parcial.sql", sql: "SELECT st.store_id, YEAR(p.payment_date), MONTH(p.payment_date), SUM(p.amount) FROM store st JOIN staff sa ON sa.store_id = st.store_id JOIN payment p ON p.staff_id = sa.staff_id GROUP BY st.store_id, YEAR(p.payment_date), MONTH(p.payment_date);" },
+        
+        // NIVEL 3
+        { id: 201, nivel: 3, title: "Películas Nunca Alquiladas", desc: "Listá todas las películas que nunca fueron alquiladas (no tienen registros en inventory o rental).", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title FROM film f LEFT JOIN inventory i ON f.film_id = i.film_id LEFT JOIN rental r ON r.inventory_id = i.inventory_id WHERE r.rental_id IS NULL;" },
+        { id: 202, nivel: 3, title: "Comparación con 'Family'", desc: "¿Cuáles son las categorías que se alquilaron más que la categoría 'Family'?", source: "07-ejercicios-parcial.sql", sql: "SELECT ca.name, COUNT(r.rental_id) FROM rental r JOIN inventory i ON i.inventory_id = r.inventory_id JOIN film_category fc ON fc.film_id = i.film_id JOIN category ca ON ca.category_id = fc.category_id GROUP BY ca.name HAVING COUNT(r.rental_id) > (SELECT COUNT(r2.rental_id) FROM rental r2 JOIN inventory i2 ON i2.inventory_id = r2.inventory_id JOIN film_category fc2 ON fc2.film_id = i2.film_id JOIN category ca2 ON ca2.category_id = fc2.category_id WHERE ca2.name = 'Family');" },
+        { id: 203, nivel: 3, title: "Todas las Categorías", desc: "Mostrar el nombre de los clientes que realizaron alquileres de películas en TODAS las categorías.", source: "07-ejercicios-parcial.sql", sql: "SELECT c.first_name, c.last_name FROM customer c JOIN rental r ON r.customer_id = c.customer_id JOIN inventory i ON i.inventory_id = r.inventory_id JOIN film_category fc ON fc.film_id = i.film_id GROUP BY c.customer_id HAVING COUNT(DISTINCT fc.category_id) = (SELECT COUNT(*) FROM category);" },
+        { id: 204, nivel: 3, title: "Performance de Actor", desc: "Para cada actor, mostrá: apellido, films que superaron recaudación promedio, cant categorías y cant total alquileres.", source: "07-ejercicios-parcial.sql", sql: "SELECT a.last_name, (SELECT COUNT(*) FROM (SELECT i2.film_id, SUM(p2.amount) as tot FROM payment p2 JOIN rental r2 ON p2.rental_id = r2.rental_id JOIN inventory i2 ON i2.inventory_id = r2.inventory_id JOIN film_actor fa2 ON fa2.film_id = i2.film_id WHERE fa2.actor_id = a.actor_id GROUP BY i2.film_id) res WHERE tot > (SELECT AVG(t) FROM (SELECT SUM(amount) as t FROM payment p1 JOIN rental r1 ON r1.rental_id = p1.rental_id JOIN inventory i1 ON r1.inventory_id = i1.inventory_id GROUP BY i1.film_id) tab)) as superProm, (SELECT COUNT(DISTINCT category_id) FROM film_actor fa3 JOIN film_category fc3 ON fa3.film_id = fc3.film_id WHERE fa3.actor_id = a.actor_id) as cats, (SELECT COUNT(*) FROM rental r4 JOIN inventory i4 ON r4.inventory_id = i4.inventory_id JOIN film_actor fa4 ON fa4.film_id = i4.film_id WHERE fa4.actor_id = a.actor_id) as rents FROM actor a;" },
+        { id: 205, nivel: 3, title: "Pagos Pendientes", desc: "Listá los clientes con alquileres sin return_date cuya fecha esperada ya pasó. Mostrar días de atraso.", source: "07-ejercicios-parcial.sql", sql: "SELECT c.first_name, c.last_name, f.title, DATEDIFF(NOW(), r.rental_date) as atraso FROM rental r JOIN inventory i ON i.inventory_id = r.inventory_id JOIN film f ON f.film_id = i.film_id JOIN customer c ON c.customer_id = r.customer_id WHERE return_date IS NULL AND DATEDIFF(NOW(), r.rental_date) > f.rental_duration;" },
+        { id: 206, nivel: 3, title: "Máxima Recaudación p/Categoría", desc: "Seleccioná el film cuya recaudación es la máxima dentro de su categoría.", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title, c.name, SUM(p.amount) FROM film f JOIN film_category fc ON fc.film_id = f.film_id JOIN category c ON c.category_id = fc.category_id JOIN inventory i ON i.film_id = f.film_id JOIN rental r ON r.inventory_id = i.inventory_id JOIN payment p ON p.rental_id = r.rental_id GROUP BY c.name, f.film_id HAVING SUM(p.amount) >= ALL (SELECT SUM(p1.amount) FROM category c1 JOIN film_category fc1 ON fc1.category_id = c1.category_id JOIN inventory i1 ON i1.film_id = fc1.film_id JOIN rental r1 ON r1.inventory_id = i1.inventory_id JOIN payment p1 ON p1.rental_id = r1.rental_id WHERE c1.name = c.name GROUP BY fc1.film_id);" },
+        { id: 207, nivel: 3, title: "Mes de Mayor Gasto", desc: "Listado de clientes con su país, el mes que más gastó, el monto de ese mes y cantidad de meses con pagos.", source: "ejercicios parcial bd.sql", sql: "SELECT cu.last_name, cu.first_name, (SELECT cou.country FROM address ad JOIN city ci ON ci.city_id = ad.city_id JOIN country cou ON cou.country_id = ci.country_id WHERE cu.address_id = ad.address_id) as pais, (SELECT MONTHNAME(p.payment_date) FROM payment p WHERE p.customer_id = cu.customer_id GROUP BY MONTHNAME(p.payment_date) ORDER BY SUM(p.amount) DESC LIMIT 1) as mesMax, (SELECT SUM(p.amount) FROM payment p WHERE p.customer_id = cu.customer_id GROUP BY MONTHNAME(p.payment_date) ORDER BY SUM(p.amount) DESC LIMIT 1) as montoMax, (SELECT COUNT(DISTINCT MONTH(payment_date)) FROM payment WHERE customer_id = cu.customer_id) as meses FROM customer cu;" },
+        { id: 208, nivel: 3, title: "Actor y Película Taquillera", desc: "Listar actores, monto total cobrado por sus films y el nombre de su película más taquillera.", source: "07-ejercicios-parcial.sql", sql: "SELECT a.first_name, a.last_name, SUM(p.amount) as total, (SELECT f2.title FROM film f2 JOIN inventory i2 ON f2.film_id = i2.film_id JOIN rental r2 ON i2.inventory_id = r2.inventory_id JOIN payment p2 ON r2.rental_id = p2.rental_id JOIN film_actor fa2 ON fa2.film_id = f2.film_id WHERE fa2.actor_id = a.actor_id GROUP BY f2.film_id ORDER BY SUM(p2.amount) DESC LIMIT 1) as topFilm FROM actor a JOIN film_actor fa ON a.actor_id = fa.actor_id JOIN inventory i ON fa.film_id = i.film_id JOIN rental r ON i.inventory_id = r.inventory_id JOIN payment p ON r.rental_id = p.rental_id GROUP BY a.actor_id ORDER BY total DESC;" },
+        { id: 209, nivel: 3, title: "Film y País", desc: "Registro por cada film y país con cantidad de alquileres, no devueltos y copias totales.", source: "07-ejercicios-parcial.sql", sql: "SELECT f.title, co.country, COUNT(r.rental_id) as alq, (SELECT COUNT(*) FROM rental r1 JOIN inventory i1 ON r1.inventory_id = i1.inventory_id JOIN customer c1 ON r1.customer_id = c1.customer_id JOIN address ad1 ON c1.address_id = ad1.address_id JOIN city ci1 ON ad1.city_id = ci1.city_id WHERE i1.film_id = f.film_id AND ci1.country_id = co.country_id AND r1.return_date IS NULL) as noDev, (SELECT COUNT(*) FROM inventory WHERE film_id = f.film_id) as copias FROM film f CROSS JOIN country co JOIN inventory i ON i.film_id = f.film_id JOIN rental r ON r.inventory_id = i.inventory_id JOIN customer c ON r.customer_id = c.customer_id JOIN address ad ON c.address_id = ad.address_id JOIN city ci ON ad.city_id = ci.city_id WHERE ci.country_id = co.country_id GROUP BY f.film_id, co.country_id HAVING (SELECT COUNT(*) FROM rental r2 JOIN inventory i2 ON i2.inventory_id = r2.inventory_id WHERE i2.film_id = f.film_id) > 20 ORDER BY alq DESC;" }
+    ];
+
+    function loadExercises() {
+        const containers = {
+            1: document.getElementById('nivel-1-list'),
+            2: document.getElementById('nivel-2-list'),
+            3: document.getElementById('nivel-3-list')
+        };
+
+        const savedState = JSON.parse(localStorage.getItem('sakila_master_progress') || '{}');
+
+        exercises.forEach(ex => {
+            const div = document.createElement('div');
+            div.className = `exercise-item ${savedState[ex.id] ? 'completed' : ''}`;
+            div.id = `container-${ex.id}`;
+            div.innerHTML = `
+                <div class="exercise-header">
+                    <input type="checkbox" id="ex-${ex.id}" ${savedState[ex.id] ? 'checked' : ''} onchange="toggleExercise(${ex.id})">
+                    <div class="exercise-content">
+                        <span class="tag tag-nivel-${ex.nivel}">Nivel ${ex.nivel}</span>
+                        <span class="source">Fuente: ${ex.source}</span>
+                        <strong>${ex.title}:</strong> <span class="desc-text">${ex.desc}</span>
+                        <br>
+                        <button class="btn-solution" onclick="toggleSolution(${ex.id})">Ver Solución SQL</button>
+                        <div id="sol-${ex.id}" class="solution-block"><code>${ex.sql}</code></div>
+                    </div>
+                </div>
+            `;
+            containers[ex.nivel].appendChild(div);
+        });
+        updateProgress();
+    }
+
+    function toggleSolution(id) {
+        const solBlock = document.getElementById(`sol-${id}`);
+        const btn = solBlock.previousElementSibling;
+        const isVisible = solBlock.classList.contains('visible');
+        
+        if (isVisible) {
+            solBlock.classList.remove('visible');
+            btn.innerText = 'Ver Solución SQL';
+        } else {
+            solBlock.classList.add('visible');
+            btn.innerText = 'Ocultar Solución';
+        }
+    }
+
+    function toggleExercise(id) {
+        const checkbox = document.getElementById(`ex-${id}`);
+        const item = document.getElementById(`container-${id}`);
+        
+        if (checkbox.checked) {
+            item.classList.add('completed');
+        } else {
+            item.classList.remove('completed');
+        }
+
+        const savedState = JSON.parse(localStorage.getItem('sakila_master_progress') || '{}');
+        savedState[id] = checkbox.checked;
+        localStorage.setItem('sakila_master_progress', JSON.stringify(savedState));
+        
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        const checked = Array.from(checkboxes).filter(c => c.checked).length;
+        const total = exercises.length;
+        const percent = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+        document.getElementById('progress-fill').style.width = `${percent}%`;
+        document.getElementById('progress-percent').innerText = `${percent}% (${checked}/${total})`;
+
+        for(let n=1; n<=3; n++) {
+            const nExercises = exercises.filter(e => e.nivel === n);
+            const nChecked = nExercises.filter(e => {
+                const cb = document.getElementById(`ex-${e.id}`);
+                return cb && cb.checked;
+            }).length;
+            const statusEl = document.getElementById(`status-${n}`);
+            if (statusEl) statusEl.innerText = `${nChecked}/${nExercises.length}`;
+        }
+    }
+
+    function clearProgress() {
+        if (confirm('¿Reiniciar todo el progreso?')) {
+            localStorage.removeItem('sakila_master_progress');
+            location.reload();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadExercises);
+</script>
+
+</body>
+</html>

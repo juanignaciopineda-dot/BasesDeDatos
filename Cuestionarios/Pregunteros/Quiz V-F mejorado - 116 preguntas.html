@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz V/F — Base de Datos</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0b1020;
+  --card: #121a30;
+  --card2: #18223d;
+  --text: #f0f4ff;
+  --muted: #8b97b8;
+  --accent: #6ea8fe;
+  --ok: #3ecf8e;
+  --bad: #ff6b6b;
+  --warn: #f59e0b;
+  --line: #1e2d4f;
+  --btn-hover: #1e2d4f;
+  --radius: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #080c18;
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+/* ─── Header ─── */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.header-left h1 {
+  font-size: clamp(1.4rem, 3.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.header-left .sub {
+  color: var(--muted);
+  font-size: .88rem;
+  margin-top: 4px;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ─── Buttons ─── */
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .9rem;
+  cursor: pointer;
+  background: var(--card2);
+  color: var(--text);
+  transition: background .15s, transform .1s, box-shadow .15s;
+  outline: none;
+}
+
+button:hover { background: var(--btn-hover); }
+button:active { transform: scale(.97); }
+button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+
+button.primary {
+  background: var(--accent);
+  color: #071024;
+  font-weight: 700;
+}
+button.primary:hover { background: #89baff; }
+
+button.danger {
+  background: rgba(255,107,107,.12);
+  color: #ff9898;
+  border: 1px solid rgba(255,107,107,.2);
+}
+button.danger:hover { background: rgba(255,107,107,.22); }
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: .88rem;
+  cursor: pointer;
+  user-select: none;
+}
+input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+/* ─── Stats ─── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.stat.correct b { color: var(--ok); }
+.stat.wrong b { color: var(--bad); }
+
+/* ─── Progress bar ─── */
+.progress-wrap {
+  height: 6px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.progress {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--ok));
+  transition: width .3s ease;
+  border-radius: 999px;
+}
+
+/* ─── Card ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(22px, 5vw, 40px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+.number {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-bottom: 14px;
+}
+
+.question {
+  font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  margin-bottom: 28px;
+  min-height: 3em;
+}
+
+/* ─── Answer buttons ─── */
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.answer-btn {
+  position: relative;
+  padding: 20px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  transition: background .15s, border-color .15s, transform .1s;
+  overflow: hidden;
+}
+
+.answer-btn.true-btn {
+  background: rgba(62,207,142,.08);
+  border-color: rgba(62,207,142,.2);
+  color: #7aedbb;
+}
+.answer-btn.true-btn:hover:not(:disabled) {
+  background: rgba(62,207,142,.18);
+  border-color: rgba(62,207,142,.5);
+}
+
+.answer-btn.false-btn {
+  background: rgba(255,107,107,.08);
+  border-color: rgba(255,107,107,.2);
+  color: #ffaaaa;
+}
+.answer-btn.false-btn:hover:not(:disabled) {
+  background: rgba(255,107,107,.18);
+  border-color: rgba(255,107,107,.5);
+}
+
+/* Correct / incorrect states */
+.answer-btn.correct {
+  background: rgba(62,207,142,.22) !important;
+  border-color: var(--ok) !important;
+  color: #a0ffda !important;
+  box-shadow: 0 0 20px rgba(62,207,142,.25);
+}
+
+.answer-btn.incorrect {
+  background: rgba(255,107,107,.22) !important;
+  border-color: var(--bad) !important;
+  color: #ffcccc !important;
+  box-shadow: 0 0 20px rgba(255,107,107,.2);
+}
+
+.key-hint {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  font-size: .68rem;
+  opacity: .45;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+
+/* ─── Feedback ─── */
+.feedback {
+  display: none;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: .95rem;
+  line-height: 1.55;
+  margin-bottom: 18px;
+  animation: fadeSlide .2s ease;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.feedback.show { display: block; }
+.feedback.ok  { background: rgba(62,207,142,.1); border: 1px solid rgba(62,207,142,.35); }
+.feedback.bad { background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.35); }
+
+.feedback .fb-header {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.feedback .fb-correct {
+  color: var(--ok);
+}
+.feedback .fb-wrong {
+  color: var(--bad);
+}
+.feedback .fb-answer {
+  font-weight: 600;
+  color: var(--text);
+}
+.feedback .fb-explanation {
+  color: var(--muted);
+  margin-top: 6px;
+  font-size: .9rem;
+}
+
+/* ─── Nav ─── */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nav-left { display: flex; gap: 8px; }
+
+.nav button { min-width: 100px; }
+
+/* ─── Keyboard hint bar ─── */
+.kbd-bar {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 12px;
+  background: rgba(18,26,48,.6);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.kbd-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* ─── Review ─── */
+.review {
+  margin-top: 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  display: none;
+}
+
+.review h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.review .summary-line {
+  color: var(--muted);
+  font-size: .9rem;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-item {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: .92rem;
+}
+
+.review-item:first-child { border-top: none; }
+
+.review-item .ri-q {
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.review-item .ri-meta {
+  color: var(--muted);
+  font-size: .83rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.badge.ok  { background: rgba(62,207,142,.15); color: #6af0b9; }
+.badge.bad { background: rgba(255,107,107,.15); color: #ffaaaa; }
+.badge.skip{ background: rgba(139,151,184,.15); color: var(--muted); }
+
+/* ─── Toast ─── */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--text);
+  box-shadow: 0 8px 30px rgba(0,0,0,.4);
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 999;
+  white-space: nowrap;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* ─── Mobile ─── */
+@media (max-width: 600px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .answers { grid-template-columns: 1fr; }
+  .nav { flex-wrap: wrap; }
+  .nav button { flex: 1; }
+  .kbd-bar { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Quiz Verdadero / Falso</h1>
+      <div class="sub">Segundo parcial · Base de Datos · versión corregida</div>
+    </div>
+    <div class="controls">
+      <label><input id="autoNext" type="checkbox"> Auto-avance</label>
+      <button id="shuffleBtn">🔀 Mezclar</button>
+      <button id="resetBtn" class="danger">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <b id="progressText">0/116</b>
+      <span>Respondidas</span>
+    </div>
+    <div class="stat correct">
+      <b id="correctText">0</b>
+      <span>Correctas</span>
+    </div>
+    <div class="stat wrong">
+      <b id="wrongText">0</b>
+      <span>Incorrectas</span>
+    </div>
+    <div class="stat">
+      <b id="scoreText">—</b>
+      <span>Puntaje</span>
+    </div>
+  </div>
+
+  <div class="progress-wrap"><div id="progressBar" class="progress"></div></div>
+
+  <div class="card">
+    <div id="number" class="number"></div>
+    <h2 id="question" class="question"></h2>
+
+    <div class="answers">
+      <button class="answer-btn true-btn" id="btnTrue" data-val="true">
+        VERDADERO
+        <span class="key-hint">V / ←</span>
+      </button>
+      <button class="answer-btn false-btn" id="btnFalse" data-val="false">
+        FALSO
+        <span class="key-hint">F / →</span>
+      </button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="nav">
+      <div class="nav-left">
+        <button id="prevBtn">← Anterior</button>
+        <button id="randomBtn">Azar</button>
+      </div>
+      <button id="nextBtn" class="primary">Siguiente →</button>
+    </div>
+  </div>
+
+  <div class="kbd-bar">
+    <div class="kbd-item"><kbd>V</kbd> o <kbd>←</kbd> Verdadero</div>
+    <div class="kbd-item"><kbd>F</kbd> o <kbd>→</kbd> Falso</div>
+    <div class="kbd-item"><kbd>Enter</kbd> o <kbd>Space</kbd> Siguiente</div>
+    <div class="kbd-item"><kbd>P</kbd> Anterior</div>
+    <div class="kbd-item"><kbd>R</kbd> Al azar</div>
+  </div>
+
+  <div id="review" class="review">
+    <h2>Resumen de respuestas</h2>
+    <div id="summaryLine" class="summary-line"></div>
+    <div id="reviewList"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const originalQuestions = [{"q": "Un índice hash bitmap tiene como pseudoclave un número binario.", "a": true, "e": "La función hash produce una representación binaria utilizada por el índice."}, {"q": "Los predicados de junta pueden tener un operador que no sea de igualdad.", "a": true}, {"q": "Los operadores de junta pueden tener un operador que no sea de igualdad.", "a": true}, {"q": "En una ejecución optimizada, los predicados locales se ejecutan primero.", "a": true}, {"q": "El uso de LEFT JOIN siempre produce filas con campos con valor NULL.", "a": false}, {"q": "Las transacciones solo pueden actuar sobre una tabla.", "a": false, "e": "Una transacción puede abarcar varias tablas y operaciones."}, {"q": "Los predicados locales solo pueden ser comparaciones de igualdad.", "a": false}, {"q": "No hay conflicto cuando una transacción quiere tomar un cierre de escritura y otra ya tiene un cierre de lectura sobre el mismo ítem.", "a": false}, {"q": "Hay conflicto cuando una transacción quiere tomar un cierre de lectura y otra ya tiene un cierre de escritura sobre el mismo ítem.", "a": true}, {"q": "Hay conflicto cuando una transacción quiere tomar un cierre de escritura y otra ya tiene un cierre de lectura sobre el mismo ítem.", "a": true}, {"q": "En una base de datos, a los usuarios se les deben otorgar los mínimos privilegios necesarios.", "a": true}, {"q": "En GROUP BY no se pueden colocar llamadas a funciones, solamente atributos.", "a": false}, {"q": "Los índices HASH son óptimos para consultas del tipo WHERE atributo = valor.", "a": true}, {"q": "Al usar GROUP BY, el SELECT solo debe incluir columnas agrupadas, dependientes funcionalmente de ellas o funciones de agregación.", "a": true}, {"q": "Un predicado local filtra tuplas de una sola tabla participante de la consulta.", "a": true}, {"q": "El operador de un JOIN siempre debe vincular tablas mediante una clave foránea.", "a": false}, {"q": "Un índice hash bitmap aumenta la profundidad del directorio cuando se completa cualquier frame.", "a": false}, {"q": "Un índice hash bitmap aumenta la profundidad global cuando se completa un frame cuya profundidad local es igual a la global.", "a": false, "e": "Según el material, al completarse ese frame aumenta primero la profundidad local."}, {"q": "Los predicados de junta solo pueden usar el operador de igualdad.", "a": false}, {"q": "Los árboles B son adecuados para consultas por rango, por ejemplo WHERE monto > valor.", "a": true}, {"q": "SQL Injection se mitiga utilizando consultas parametrizadas.", "a": true}, {"q": "Un predicado local filtra las tuplas resultantes de un JOIN.", "a": false}, {"q": "En una consulta optimizada, los predicados de junta se ejecutan antes que los locales.", "a": false}, {"q": "En un índice hash bitmap, la función hash genera un número binario a partir de la clave.", "a": true}, {"q": "Un índice hash bitmap utiliza buckets cuando se completa cualquier frame.", "a": false}, {"q": "Los predicados de junta filtran las tuplas resultantes del producto cartesiano de dos tablas.", "a": true}, {"q": "El operador de un JOIN puede ser cualquier expresión lógica válida.", "a": true}, {"q": "Las transacciones son lógicamente atómicas.", "a": true}, {"q": "Una ejecución concurrente es serializable solo cuando las transacciones se ejecutan una después de otra, sin entrelazarse.", "a": false, "e": "Puede estar entrelazada y ser serializable si produce el mismo resultado que alguna ejecución serial."}, {"q": "Existe conflicto entre operaciones de transacciones distintas sobre el mismo dato cuando al menos una operación es de escritura.", "a": true}, {"q": "En seguridad, se deben otorgar a los usuarios los mínimos privilegios necesarios.", "a": true}, {"q": "Con GROUP BY no deben seleccionarse atributos que no estén agrupados ni dependan funcionalmente de los agrupados.", "a": true}, {"q": "La optimización intenta ejecutar primero los predicados de junta y luego los locales.", "a": false}, {"q": "Un índice denso exige que los registros de la tabla estén ordenados.", "a": false}, {"q": "Un árbol B+ siempre está balanceado.", "a": true}, {"q": "La decisión de usar un índice es independiente del estado y orden de los datos.", "a": false}, {"q": "La concurrencia se produce cada vez que dos usuarios acceden simultáneamente a la base de datos.", "a": true, "e": "Si dos usuarios/transacciones acceden simultáneamente a la base de datos, hay concurrencia; otra cosa es que haya conflicto."}, {"q": "Los locks se utilizan para ayudar a serializar transacciones concurrentes.", "a": true}, {"q": "Una transacción puede quedar grabada a medias si se respetan las claves foráneas.", "a": false}, {"q": "Toda transacción puede ser serializada.", "a": false}, {"q": "El recovery manager garantiza que todas las transacciones queden completamente grabadas, incluso las no confirmadas.", "a": false}, {"q": "Una transacción puede encapsular una sola operación.", "a": true}, {"q": "Toda operación sobre la base de datos forma parte de una transacción.", "a": true}, {"q": "El recovery manager vuelve la base al estado del último checkpoint.", "a": false, "e": "El checkpoint es un punto de referencia para la recuperación; el recovery usa el log para hacer UNDO/REDO, no simplemente vuelve la base al último checkpoint."}, {"q": "HAVING filtra el resultado luego de FROM, WHERE y GROUP BY, si existen.", "a": true}, {"q": "Para usar HAVING es obligatorio tener GROUP BY.", "a": false}, {"q": "LEFT OUTER JOIN siempre genera campos con valor NULL.", "a": false}, {"q": "Un SELECT puede devolver un escalar y no una tabla.", "a": false, "e": "Según el material, incluso un único valor se considera una tabla de una fila y una columna."}, {"q": "Una subconsulta interna puede hacer referencia a tablas de la consulta externa.", "a": true}, {"q": "Hay tipos de índices que funcionan mejor según el estado u orden de los datos.", "a": true, "e": "La elección de un índice sí depende del orden/estado de los datos y del tipo de consulta."}, {"q": "Una transacción debe esperar si solicita un lock que entra en conflicto con otro lock existente.", "a": true}, {"q": "Siempre hay conflicto cuando una transacción accede a un dato sobre el que otra tiene un lock.", "a": false, "e": "Dos lecturas simultáneas no generan conflicto."}, {"q": "La recuperación puede reconstruir un estado consistente usando el log de transacciones.", "a": true}, {"q": "El optimizador estima costos de planes de ejecución y elige uno de costo mínimo.", "a": true}, {"q": "Las subconsultas solo pueden utilizarse en WHERE cuando no están afectadas por un JOIN.", "a": false}, {"q": "Las restricciones de clave foránea forman parte de la estructura de la base de datos.", "a": true}, {"q": "Todo SGBD debe garantizar por sí mismo la calidad de los datos.", "a": false}, {"q": "Las reglas de negocio no pueden modelarse mediante stored procedures.", "a": false}, {"q": "Usar stored procedures puede mejorar la seguridad de la base de datos.", "a": true}, {"q": "Para definir una transacción, todas sus operaciones deben actuar sobre la misma tabla.", "a": false}, {"q": "La correctitud concurrente exige ejecutar siempre las transacciones de manera serial, nunca entrelazada.", "a": false}, {"q": "En un índice B+, la cantidad de accesos necesarios para buscar una clave es siempre la misma.", "a": true}, {"q": "Un índice no denso exige que las claves del archivo destino estén ordenadas.", "a": true}, {"q": "El costo de A JOIN B siempre es igual al costo de B JOIN A.", "a": false}, {"q": "Una ejecución concurrente es serializable si produce el mismo estado final que una ejecución serial.", "a": true}, {"q": "Un índice hash bitmap utiliza buckets enlazados cuando se completa una página.", "a": true}, {"q": "Los índices no generan costos adicionales; solo mejoran consultas.", "a": false}, {"q": "Todas las operaciones de una transacción deben actuar sobre el mismo ítem.", "a": false}, {"q": "El cierre en dos fases evita siempre los deadlocks.", "a": false}, {"q": "El dominio de un atributo puede ser un conjunto finito.", "a": true}, {"q": "Un índice no denso puede indexar un índice denso que a su vez indexa un archivo heap.", "a": true}, {"q": "SQL Injection afecta especialmente a consultas dinámicas que incorporan datos del usuario.", "a": true}, {"q": "Las transacciones ayudan a mantener la integridad de los datos según el dominio del problema.", "a": true}, {"q": "Todo predicado válido en HAVING también es válido en WHERE.", "a": false}, {"q": "ROLLBACK permite deshacer una transacción que todavía no recibió COMMIT.", "a": true}, {"q": "Una transacción que ya ejecutó COMMIT puede deshacerse con ROLLBACK.", "a": false}, {"q": "La profundidad de un índice bitmap establece la cantidad máxima de claves que puede tener la tabla sin regenerarse.", "a": false, "e": "La profundidad indica bits/niveles de direccionamiento del índice, pero no fija directamente la cantidad máxima de claves de la tabla."}, {"q": "GROUP BY es obligatorio siempre que el SELECT utilice MAX, MIN, AVG u otra función de agregación.", "a": false}, {"q": "No se puede crear un índice compuesto por más de un atributo.", "a": false}, {"q": "En un índice HASH debe garantizarse que nunca se repitan las claves generadas por la función hash.", "a": false, "e": "En índices hash pueden existir colisiones; el índice debe manejarlas, no se puede garantizar que nunca se repitan valores hash."}, {"q": "La optimización de consultas busca identificar los planes menos costosos.", "a": true}, {"q": "El comienzo y fin de una transacción lo determina siempre el cliente según el dominio del problema.", "a": true, "e": "En el enfoque lógico de transacciones, el cliente/aplicación define el inicio y fin según la unidad de trabajo del dominio del problema."}, {"q": "No puede existir una transacción anidada dentro de otra transacción.", "a": false, "e": "Como afirmación absoluta es falsa: pueden existir transacciones anidadas o mecanismos similares como subtransacciones/savepoints, según el SGBD."}, {"q": "Una transacción debe esperar hasta que finalicen las transacciones que mantienen locks en conflicto sobre los datos requeridos.", "a": true}, {"q": "Hay concurrencia siempre que dos transacciones acceden simultáneamente a la base de datos.", "a": true, "e": "Si dos transacciones acceden simultáneamente a la base de datos, hay concurrencia; no es necesario que ambas estén en conflicto."}, {"q": "El método de cierre en dos fases garantiza serialización de transacciones concurrentes.", "a": true}, {"q": "Un archivo heap se encuentra ordenado.", "a": false}, {"q": "Para optimizar una consulta se resuelven primero los predicados de junta.", "a": false}, {"q": "En un árbol B+, los nodos pueden tener cualquier cantidad de posiciones ocupadas.", "a": false}, {"q": "Un árbol B+ utiliza una función hash para almacenar las claves.", "a": false}, {"q": "Todas las hojas de un árbol B+ tienen la misma profundidad.", "a": true}, {"q": "El método de bloqueo en dos fases garantiza serialización.", "a": true}, {"q": "Un índice bitmap extensible devuelve directamente, mediante hash, la dirección física de la página del registro.", "a": false}, {"q": "Un índice agrupado mantiene referencias a las páginas que contienen registros ordenados según la clave de índice.", "a": true}, {"q": "Si falla una transacción antes del COMMIT, se la reconstruye al momento del checkpoint.", "a": false, "e": "Si una transacción falla antes del COMMIT, sus cambios no confirmados se deshacen; no se la reconstruye al checkpoint."}, {"q": "Los predicados de junta filtran tuplas resultantes del producto cartesiano de dos tablas.", "a": true}, {"q": "Un predicado de junta produce una relación con atributos de ambas tablas y las tuplas que cumplen el predicado.", "a": true}, {"q": "LEFT OUTER JOIN siempre devuelve exactamente la misma cantidad de filas que la tabla izquierda.", "a": false}, {"q": "Los predicados de junta también se llaman predicados locales.", "a": false}, {"q": "Es posible escribir un SELECT sin cláusula FROM.", "a": true}, {"q": "Hay conflicto cuando una transacción pide un lock de escritura y otra ya tiene un lock de escritura sobre el mismo ítem.", "a": true}, {"q": "Toda condición válida en WHERE también funciona en HAVING.", "a": false}, {"q": "En una ejecución optimizada, los predicados locales se ejecutan al final.", "a": false}, {"q": "Al definir una tabla en MySQL, para un conjunto de caracteres pueden elegirse distintas colaciones.", "a": true}, {"q": "HAVING solo puede utilizarse cuando existe GROUP BY.", "a": false}, {"q": "En GROUP BY pueden utilizarse llamadas a funciones además de atributos simples.", "a": true}, {"q": "Mantener un índice solo tiene costo al crearlo y no durante las operaciones posteriores.", "a": false}, {"q": "MongoDB no permite usar esquemas.", "a": false}, {"q": "Los predicados locales solo pueden ser comparaciones de igualdad.", "a": false}, {"q": "LEFT JOIN siempre devuelve exactamente la misma cantidad de registros que la tabla izquierda.", "a": false}, {"q": "Si dos o más transacciones acceden simultáneamente al mismo ítem, son concurrentes.", "a": true}, {"q": "MongoDB admite transacciones ACID.", "a": true}, {"q": "Conviene crear la mayor cantidad posible de índices porque no tienen costo.", "a": false}, {"q": "Una ejecución entrelazada es serializable cuando produce el mismo resultado que una ejecución no entrelazada.", "a": true}, {"q": "Cuando se utiliza LIMIT en una consulta que incluye una o varias cláusulas JOIN, el límite se aplica al conjunto de resultados final, después de cruzar las tablas, y no a las tablas individuales por separado.", "a": true, "e": "LIMIT se aplica sobre el resultado final producido por la consulta."}, {"q": "Si en algún momento de una transacción ocurre un ROLLBACK, la base de datos queda inconsistente.", "a": false, "e": "ROLLBACK deshace los cambios no confirmados y ayuda a conservar un estado consistente."}];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let questions = structuredClone(originalQuestions);
+let userAnswers = Array(questions.length).fill(null); // true | false | null
+let current = 0;
+let autoNextTimer = null;
+
+// ── DOM refs ───────────────────────────────────────────────────────────────
+const questionEl   = document.getElementById('question');
+const numberEl     = document.getElementById('number');
+const feedbackEl   = document.getElementById('feedback');
+const progressBar  = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const correctText  = document.getElementById('correctText');
+const wrongText    = document.getElementById('wrongText');
+const scoreText    = document.getElementById('scoreText');
+const btnTrue      = document.getElementById('btnTrue');
+const btnFalse     = document.getElementById('btnFalse');
+const prevBtn      = document.getElementById('prevBtn');
+const nextBtn      = document.getElementById('nextBtn');
+const randomBtn    = document.getElementById('randomBtn');
+const shuffleBtn   = document.getElementById('shuffleBtn');
+const resetBtn     = document.getElementById('resetBtn');
+const autoNextCb   = document.getElementById('autoNext');
+const reviewEl     = document.getElementById('review');
+const reviewList   = document.getElementById('reviewList');
+const summaryLine  = document.getElementById('summaryLine');
+const toastEl      = document.getElementById('toast');
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const item     = questions[current];
+  const answered = userAnswers[current] !== null;
+
+  numberEl.textContent = `Pregunta ${current + 1} de ${questions.length}`;
+  questionEl.textContent = item.q;
+
+  // Reset answer buttons
+  btnTrue.className  = 'answer-btn true-btn';
+  btnFalse.className = 'answer-btn false-btn';
+  btnTrue.disabled   = answered;
+  btnFalse.disabled  = answered;
+
+  // Reset feedback
+  feedbackEl.className = 'feedback';
+  feedbackEl.innerHTML = '';
+
+  if (answered) {
+    applyAnsweredState(userAnswers[current]);
+  }
+
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === questions.length - 1 ? 'Ver resumen' : 'Siguiente →';
+
+  updateStats();
+}
+
+function applyAnsweredState(given) {
+  const correct = questions[current].a;
+  const isRight  = given === correct;
+
+  if (given === true) {
+    btnTrue.classList.add(isRight ? 'correct' : 'incorrect');
+  } else {
+    btnFalse.classList.add(isRight ? 'correct' : 'incorrect');
+  }
+
+  // If wrong, also highlight the correct button
+  if (!isRight) {
+    if (correct === true)  btnTrue.classList.add('correct');
+    else                   btnFalse.classList.add('correct');
+  }
+
+  showFeedback(given, correct);
+}
+
+function showFeedback(given, correct) {
+  const isRight = given === correct;
+  const item    = questions[current];
+  const correctLabel = correct ? 'VERDADERO' : 'FALSO';
+
+  feedbackEl.className = `feedback show ${isRight ? 'ok' : 'bad'}`;
+
+  let html = '';
+  if (isRight) {
+    html += `<div class="fb-header fb-correct">✓ ¡Correcto!</div>`;
+  } else {
+    html += `<div class="fb-header fb-wrong">✗ Incorrecto — la respuesta correcta es <span class="fb-answer">${correctLabel}</span></div>`;
+  }
+
+  if (item.e) {
+    html += `<div class="fb-explanation">${item.e}</div>`;
+  }
+
+  feedbackEl.innerHTML = html;
+}
+
+// ── Answer ─────────────────────────────────────────────────────────────────
+function answer(value) {
+  if (userAnswers[current] !== null) return;
+  if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+
+  userAnswers[current] = value;
+  applyAnsweredState(value);
+  btnTrue.disabled  = true;
+  btnFalse.disabled = true;
+  updateStats();
+
+  if (autoNextCb.checked) {
+    const delay = questions[current].e ? 1600 : 950;
+    autoNextTimer = setTimeout(() => {
+      if (current < questions.length - 1) { current++; render(); }
+      else showSummary();
+    }, delay);
+  }
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
+function updateStats() {
+  const done    = userAnswers.filter(a => a !== null).length;
+  const correct = userAnswers.reduce((n, a, i) =>
+    n + (a !== null && a === questions[i].a ? 1 : 0), 0);
+  const wrong   = done - correct;
+
+  progressText.textContent = `${done}/${questions.length}`;
+  correctText.textContent  = correct;
+  wrongText.textContent    = wrong;
+  scoreText.textContent    = done ? `${Math.round(correct / done * 100)}%` : '—';
+  progressBar.style.width  = `${done / questions.length * 100}%`;
+}
+
+// ── Shuffle — preserves original answer mapping ────────────────────────────
+function shuffle() {
+  // Pair each question with its stored answer, then Fisher-Yates
+  const paired = questions.map((q, i) => ({ q, ans: userAnswers[i] }));
+
+  for (let i = paired.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [paired[i], paired[j]] = [paired[j], paired[i]];
+  }
+
+  questions    = paired.map(p => p.q);
+  userAnswers  = paired.map(p => p.ans);
+  current      = 0;
+  reviewEl.style.display = 'none';
+  render();
+  showToast('Preguntas mezcladas 🔀');
+}
+
+// ── Reset ──────────────────────────────────────────────────────────────────
+function reset() {
+  if (!confirm('¿Reiniciar todo el progreso?')) return;
+  questions   = structuredClone(originalQuestions);
+  userAnswers = Array(questions.length).fill(null);
+  current     = 0;
+  reviewEl.style.display = 'none';
+  render();
+  showToast('Progreso reiniciado');
+}
+
+// ── Summary ────────────────────────────────────────────────────────────────
+function showSummary() {
+  const done    = userAnswers.filter(a => a !== null).length;
+  const correct = userAnswers.reduce((n, a, i) =>
+    n + (a !== null && a === questions[i].a ? 1 : 0), 0);
+
+  summaryLine.textContent =
+    `${correct} correctas · ${done - correct} incorrectas · ${questions.length - done} sin responder · Puntaje: ${done ? Math.round(correct/done*100)+'%' : '—'}`;
+
+  reviewList.innerHTML = questions.map((q, i) => {
+    const ans    = userAnswers[i];
+    const status = ans === null ? 'skip' : ans === q.a ? 'ok' : 'bad';
+    const label  = ans === null ? 'Sin responder' : ans === q.a ? 'Correcta' : 'Incorrecta';
+    const correctLabel = q.a ? 'Verdadero' : 'Falso';
+    return `
+      <div class="review-item">
+        <div class="ri-q">${i + 1}. ${q.q}</div>
+        <div class="ri-meta">
+          <span class="badge ${status}">${label}</span>
+          <span>Respuesta: <strong>${correctLabel}</strong></span>
+          ${q.e ? `<span>· ${q.e}</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  reviewEl.style.display = 'block';
+  reviewEl.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+let toastTimeout;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2000);
+}
+
+// ── Keyboard ───────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  // Ignore if typing in an input
+  if (e.target.tagName === 'INPUT') return;
+
+  const answered = userAnswers[current] !== null;
+
+  switch (e.key) {
+    case 'ArrowLeft':
+    case 'v':
+    case 'V':
+      if (!answered) answer(true);
+      break;
+
+    case 'ArrowRight':
+    case 'f':
+    case 'F':
+      if (!answered) answer(false);
+      break;
+
+    case 'Enter':
+    case ' ':
+      e.preventDefault();
+      if (answered) {
+        if (current < questions.length - 1) { current++; render(); }
+        else showSummary();
+      }
+      break;
+
+    case 'p':
+    case 'P':
+    case 'ArrowUp':
+      if (current > 0) { current--; render(); }
+      break;
+
+    case 'r':
+    case 'R':
+      current = Math.floor(Math.random() * questions.length);
+      render();
+      break;
+  }
+});
+
+// ── Event listeners ────────────────────────────────────────────────────────
+btnTrue.addEventListener('click',  () => answer(true));
+btnFalse.addEventListener('click', () => answer(false));
+
+prevBtn.addEventListener('click', () => {
+  if (current > 0) { current--; render(); }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (current < questions.length - 1) { current++; render(); }
+  else showSummary();
+});
+
+randomBtn.addEventListener('click', () => {
+  current = Math.floor(Math.random() * questions.length);
+  render();
+  showToast(`Pregunta ${current + 1} al azar`);
+});
+
+shuffleBtn.addEventListener('click', shuffle);
+resetBtn.addEventListener('click', reset);
+
+// ── Init ───────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
