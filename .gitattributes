@@ -1,0 +1,11 @@
+# Formatos binarios: git nunca debe convertir sus fines de línea
+*.pdf  binary
+*.PDF  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.ppt  binary
+*.pptx binary
+*.doc  binary
+*.docx binary
+*.odt  binary
