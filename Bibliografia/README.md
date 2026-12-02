@@ -41,7 +41,7 @@ En orden de lectura sugerido:
 
 ## 04 · Libros 🔒
 
-- De Miguel, Martínez, Castro, Cavero, Cuadra, Iglesias y Nieto: *Diseño de bases de datos: problemas resueltos* (Ra-Ma, 2001). Está en `04 - Libros/`. Es la fuente de la Parte I de la guía de ejercicios.
+- De Miguel, Martínez, Castro, Cavero, Cuadra, Iglesias y Nieto: *Diseño de bases de datos: problemas resueltos* (Ra-Ma, 2001). Está en `04 - Libros/`. Sus quince problemas del capítulo 1 son la unidad 13 de la guía de aprendizaje de DER.
 
 ## 05 · Resúmenes y referencia rápida
 
@@ -56,9 +56,8 @@ En orden de lectura sugerido:
 
 ### Guías
 
-- [Guía de ejercicios](../Ejercicios%20SQL/Guias/Guia%20de%20ejercicios,%20base%20de%20datos.md): **Parte I**, 15 problemas de DER resueltos (del libro de De Miguel); **Parte II**, consultas SQL sobre Sakila.
-- [Ejercicios Sakila: 70 ejercicios bibliográficos](../Ejercicios%20SQL/Guias/Ejercicios_Sakila.html) (niveles básico, intermedio y avanzado).
-- [Ejercicios consolidados Sakila: 25 ejercicios de parciales](../Ejercicios%20SQL/Guias/Ejercicios_Consolidados_Sakila.html).
+- [Guía de aprendizaje de SQL](../Ejercicios%20SQL/Guía%20de%20aprendizaje%20SQL.html) (abrir en el navegador): **todos** los ejercicios de SQL de la materia, en 13 unidades con teoría, soluciones explicadas, verdadero o falso y correcciones a las soluciones originales. Reúne las guías de la cátedra (70 ejercicios bibliográficos, 24 de parciales, consultas simples, subconsultas, consultas de junio de 2015, consultas sobre actores, ejemplos de parcial y stored procedures), los ejemplos de las clases, los enunciados reales de 2025 y 2026, y tres parciales modelo con el V/F corregido automáticamente.
+- [Guía de aprendizaje de DER](../Ejercicios%20DER/Guía%20de%20aprendizaje%20DER.html) (abrir en el navegador): **todo** el diseño del primer parcial, en 13 unidades con teoría, diagramas, soluciones explicadas y verdadero o falso: modelo relacional, DER, pasaje a tablas, dependencias funcionales, normalización y documentación. Resuelve los seis enunciados de DER de la cátedra (comparados con las resoluciones manuscritas), el primer parcial 2026, el cuestionario de diseño, los ejemplos de las clases y los 15 problemas del libro de De Miguel, y trae tres parciales modelo con el V/F corregido automáticamente.
 
 ### Ejercicios DER (enunciados del aula virtual)
 
@@ -74,19 +73,6 @@ Consigna: desarrollar el DER y los esquemas de las relaciones resultantes (norma
 | 6 | [Diario web (normalizado)](../Ejercicios%20DER/Enunciados/DER%206%20-%20Diario%20web%20-%20normalizado.png) |
 
 Resoluciones: [DER, resoluciones manuscritas de todos los temas](../Ejercicios%20DER/Resoluciones/DER%20-%20Resoluciones%20manuscritas%20de%20todos%20los%20temas.pdf) (esquemas de tablas con PK/FK y reglas para decidir entre atributo y entidad).
-
-### Ejercicios SQL (base Sakila)
-
-| Archivo | Contenido |
-|---|---|
-| [Consultas simples: enunciado](../Ejercicios%20SQL/Consultas/Consultas%20simples%20-%20Enunciado.txt) / [solución](../Ejercicios%20SQL/Consultas/Consultas%20simples%20-%20Solucion.odt) | 7 consultas incrementales: clientes, direcciones, alquileres y pagos |
-| [Consultas jun 2015: enunciado](../Ejercicios%20SQL/Consultas/Consultas%20Sakila%20jun%202015%20-%20Enunciado.png) / [solución](../Ejercicios%20SQL/Consultas/Consultas%20Sakila%20jun%202015%20-%20Solucion.png) | Pagos promedio, actores por categorías, devoluciones atrasadas |
-| [Consultas sobre actores](../Ejercicios%20SQL/Consultas/Consultas%20sobre%20actores%20-%20con%20soluciones%20parciales.png) | `ANY`, subconsultas, top 5 (solo algunas resueltas) |
-| [Ejemplo de parcial 1](../Ejercicios%20SQL/Consultas/Ejemplo%20parcial%201%20-%20Actores%20y%20recaudacion.sql) | Reporte por actor: films sobre el promedio de recaudación, categorías, alquileres (resuelto paso a paso) |
-| [Ejemplo de parcial 2](../Ejercicios%20SQL/Consultas/Ejemplo%20parcial%202%20-%20Performance%20por%20tienda%20empleado%20y%20film.sql) | Performance por tienda, empleado y film con `LEFT JOIN` y ceros en lugar de `NULL` (resuelto) |
-| [Subconsultas](../Ejercicios%20SQL/Consultas/Subconsultas%20-%20ejercicios%20con%20soluciones.docx) | 14 ejercicios de subconsultas: como atributo, en el `FROM`, `IN`, `EXISTS`, `ALL`/`SOME`, `GROUP BY` y `HAVING` (con soluciones) |
-| [Práctica de stored procedures](../Ejercicios%20SQL/Stored%20Procedures/Practica%20de%20stored%20procedures%20-%20con%20solucion.png) | SP para dar de baja pagos y films, y para alta de alquiler (resuelto) |
-| [Ejemplo SP simple](../Ejercicios%20SQL/Stored%20Procedures/Ejemplo%20SP%20simple%20-%20AltaInventory.png) | `AltaInventory` con validación |
 
 ### Cuestionarios y parciales
 
