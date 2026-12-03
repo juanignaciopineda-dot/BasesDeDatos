@@ -767,7 +767,7 @@ Sí puede, salvo que se declare `NOT NULL`. No la viola: la integridad referenci
 
 > **Clase de la cátedra:** Clase 2 (Algorry).
 > **Lecturas:** Elmasri caps. 3, 4 y 7 (el mejor para el pasaje a tablas) · Silberschatz cap. 7 · Ramakrishnan cap. 2 · De Miguel, Piattini y Marcos (notación española) · De Miguel, Martínez y otros, *Problemas resueltos*, cap. 1 · Chen (1976).
-> **Práctica:** la guía de aprendizaje de DER (`Ejercicios DER/Guía de aprendizaje DER.html`), que resuelve los enunciados de `Ejercicios DER/Enunciados/`.
+> **Práctica:** la guía de aprendizaje de DER (`Ejercicios DER/Guía de aprendizaje DER.html`), que resuelve los seis enunciados de DER del aula virtual.
 
 **Objetivos de la unidad**
 

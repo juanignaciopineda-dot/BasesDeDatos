@@ -59,24 +59,13 @@ En orden de lectura sugerido:
 - [Guía de aprendizaje de SQL](../Ejercicios%20SQL/Guía%20de%20aprendizaje%20SQL.html) (abrir en el navegador): **todos** los ejercicios de SQL de la materia, en 13 unidades con teoría, soluciones explicadas, verdadero o falso y correcciones a las soluciones originales. Reúne las guías de la cátedra (70 ejercicios bibliográficos, 24 de parciales, consultas simples, subconsultas, consultas de junio de 2015, consultas sobre actores, ejemplos de parcial y stored procedures), los ejemplos de las clases, los enunciados reales de 2025 y 2026, y tres parciales modelo con el V/F corregido automáticamente.
 - [Guía de aprendizaje de DER](../Ejercicios%20DER/Guía%20de%20aprendizaje%20DER.html) (abrir en el navegador): **todo** el diseño del primer parcial, en 13 unidades con teoría, diagramas, soluciones explicadas y verdadero o falso: modelo relacional, DER, pasaje a tablas, dependencias funcionales, normalización y documentación. Resuelve los seis enunciados de DER de la cátedra (comparados con las resoluciones manuscritas), el primer parcial 2026, el cuestionario de diseño, los ejemplos de las clases y los 15 problemas del libro de De Miguel, y trae tres parciales modelo con el V/F corregido automáticamente.
 
-### Ejercicios DER (enunciados del aula virtual)
+### Enunciados de DER
 
-Consigna: desarrollar el DER y los esquemas de las relaciones resultantes (normalizadas en el 5 y el 6).
-
-| # | Dominio |
-|---|---|
-| 1 | [Empresa de transportes](../Ejercicios%20DER/Enunciados/DER%201%20-%20Empresa%20de%20transportes.png) |
-| 2 | [Hospital: camas y pacientes](../Ejercicios%20DER/Enunciados/DER%202%20-%20Hospital%20camas%20y%20pacientes.png) |
-| 3 | [Inmobiliaria](../Ejercicios%20DER/Enunciados/DER%203%20-%20Inmobiliaria.png) |
-| 4 | [Instalación de TV por cable](../Ejercicios%20DER/Enunciados/DER%204%20-%20Instalacion%20de%20TV%20por%20cable.png) |
-| 5 | [Venta de rifas (normalizado)](../Ejercicios%20DER/Enunciados/DER%205%20-%20Venta%20de%20rifas%20-%20normalizado.png) |
-| 6 | [Diario web (normalizado)](../Ejercicios%20DER/Enunciados/DER%206%20-%20Diario%20web%20-%20normalizado.png) |
-
-Resoluciones: [DER, resoluciones manuscritas de todos los temas](../Ejercicios%20DER/Resoluciones/DER%20-%20Resoluciones%20manuscritas%20de%20todos%20los%20temas.pdf) (esquemas de tablas con PK/FK y reglas para decidir entre atributo y entidad).
+Los seis enunciados de DER del aula virtual (empresa de transportes, hospital, inmobiliaria, TV por cable, venta de rifas y diario web) están transcriptos y resueltos en la unidad 12 de la guía de DER, junto con la comparación con las resoluciones manuscritas de los temas 1 a 5.
 
 ### Cuestionarios y parciales
 
-- [Cuestionario de diseño relacional: preguntas 1 y 2](../Cuestionarios/Cuestionario%20diseno%20relacional%20-%20preguntas%201%20y%202.png) y [preguntas 3 a 5](../Cuestionarios/Cuestionario%20diseno%20relacional%20-%20preguntas%203%20a%205.png): históricos, listas de precios, relaciones N-a-M, árboles genealógicos (con correcciones).
+- Cuestionario de diseño relacional: sus cinco preguntas (históricos, listas de precios, relaciones N-a-M, árboles genealógicos) están resueltas en la guía de DER, ejercicios 6.4, 6.5, 6.7, 8.4 y 8.5.
 
 **Pregunteros para practicar** (los `.html` son interactivos y se abren en el navegador):
 
